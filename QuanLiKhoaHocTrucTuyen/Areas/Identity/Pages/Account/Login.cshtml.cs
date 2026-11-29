@@ -9,13 +9,13 @@ namespace QuanLiKhoaHocTrucTuyen.Areas.Identity.Pages.Account;
 
 public class LoginModel : PageModel
 {
-    private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<NguoiDungModel> _signInManager;
+    private readonly UserManager<NguoiDungModel> _userManager;
     private readonly ILogger<LoginModel> _logger;
 
     public LoginModel(
-        SignInManager<ApplicationUser> signInManager,
-        UserManager<ApplicationUser> userManager,
+        SignInManager<NguoiDungModel> signInManager,
+        UserManager<NguoiDungModel> userManager,
         ILogger<LoginModel> logger)
     {
         _signInManager = signInManager;
@@ -26,8 +26,11 @@ public class LoginModel : PageModel
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
-    public IList<AuthenticationScheme> ExternalLogins { get; set; } = new List<AuthenticationScheme>();
     public string? ReturnUrl { get; set; }
+    public string? UnconfirmedEmail { get; set; }
+
+    [TempData]
+    public string? ErrorMessage { get; set; }
 
     public class InputModel
     {
@@ -47,20 +50,24 @@ public class LoginModel : PageModel
 
     public async Task OnGetAsync(string? returnUrl = null)
     {
+        if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            ModelState.AddModelError(string.Empty, ErrorMessage);
+        }
+
         ReturnUrl = returnUrl ?? Url.Content("~/");
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-        ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
         returnUrl ??= Url.Content("~/");
-        ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
         if (!ModelState.IsValid)
             return Page();
 
-        var user = await _userManager.FindByEmailAsync(Input.Email.Trim());
+        var normalizedEmail = Input.Email.Trim();
+        var user = await _userManager.FindByEmailAsync(normalizedEmail);
         if (user != null)
         {
             if (user.IsLockedByAdmin)
@@ -71,20 +78,21 @@ public class LoginModel : PageModel
 
             if (!await _userManager.IsEmailConfirmedAsync(user))
             {
-                ModelState.AddModelError(string.Empty, "Tài khoản chưa xác thực email. Vui lòng kiểm tra hộp thư hoặc gửi lại email xác thực.");
+                UnconfirmedEmail = normalizedEmail;
+                ModelState.AddModelError(string.Empty, "Tài khoản chưa được kích hoạt. Vui lòng nhập mã xác thực OTP đã gửi về email.");
                 return Page();
             }
         }
 
         var result = await _signInManager.PasswordSignInAsync(
-            Input.Email.Trim(),
+            normalizedEmail,
             Input.Password,
             Input.RememberMe,
             lockoutOnFailure: true);
 
         if (result.Succeeded)
         {
-            _logger.LogInformation("Người dùng {Email} đăng nhập thành công.", Input.Email);
+            _logger.LogInformation("Người dùng {Email} đăng nhập thành công.", normalizedEmail);
             return LocalRedirect(returnUrl);
         }
 

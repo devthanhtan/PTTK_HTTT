@@ -1,0 +1,167 @@
+@model QuanLiKhoaHocTrucTuyen.Areas.Student.ViewModels.DangKyGiangVienViewModel
+@{
+    ViewData["Title"] = "Đăng ký làm Giảng viên";
+    ViewData["AreaTitle"] = "Nâng cấp Giảng viên";
+}
+
+<section class="hl-section pt-0">
+    <div class="hl-page-head d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" data-reveal="up">
+        <div>
+            <span class="hl-eyebrow d-inline-block mb-1">HUIT Learning · Cộng tác Giảng dạy</span>
+            <h1 class="h3 fw-bold mb-1">Đăng ký trở thành Giảng viên</h1>
+            <p class="text-muted small mb-0">Gửi hồ sơ chuyên môn kèm CV và bằng cấp để Ban quản trị thẩm định và kích hoạt Studio Giảng viên.</p>
+        </div>
+        <a asp-area="Student" asp-controller="BangDieuKhien" asp-action="Index"
+           class="btn btn-outline-huit rounded-3 d-inline-flex align-items-center justify-content-center text-nowrap" style="min-height: 44px;">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Về khóa học của tôi
+        </a>
+    </div>
+
+    <div class="row g-4 g-xl-5 align-items-start">
+        <div class="col-12 col-xl-8" data-reveal="up">
+            <div class="hl-form-surface">
+                @if (Model.IsAlreadyInstructor)
+                {
+                    <div class="alert alert-success border-0 rounded-4 d-flex flex-wrap align-items-center justify-content-between gap-3 p-4 mb-0">
+                        <div>
+                            <div class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-2"></i>Bạn đã là Giảng viên HUIT Learning</div>
+                            <div class="small">Bạn có thể truy cập Studio Giảng viên để tạo khóa học và quản lý giáo trình ngay bây giờ.</div>
+                        </div>
+                        <a asp-area="Instructor" asp-controller="BangDieuKhien" asp-action="Index"
+                           class="btn btn-orange rounded-3 px-4 d-inline-flex align-items-center" style="min-height: 44px;">
+                            <i class="bi bi-easel2 me-2"></i>Mở Studio Giảng viên
+                        </a>
+                    </div>
+                }
+                else if (Model.LatestRequest != null && Model.LatestRequest.Status == TrangThaiYeuCauGiangVienEnum.Pending)
+                {
+                    <div class="alert alert-warning border-0 rounded-4 p-4 mb-0">
+                        <h2 class="h6 fw-bold mb-2"><i class="bi bi-hourglass-split me-2"></i>Hồ sơ đang chờ Ban quản trị thẩm định</h2>
+                        <p class="small mb-3">
+                            Đã nộp lúc <strong>@Model.LatestRequest.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong>
+                            · Lĩnh vực chuyên môn: <strong>@Model.LatestRequest.Expertise</strong>.
+                        </p>
+                        <a href="@Model.LatestRequest.CvFilePath" target="_blank"
+                           class="btn btn-outline-huit btn-sm rounded-3 px-3 d-inline-flex align-items-center" style="min-height: 42px;">
+                            <i class="bi bi-file-earmark-person me-2"></i>Xem lại CV đã nộp
+                        </a>
+                    </div>
+                }
+                else if (Model.LatestRequest != null && Model.LatestRequest.Status == TrangThaiYeuCauGiangVienEnum.Approved)
+                {
+                    <div class="alert alert-success border-0 rounded-4 p-4 mb-0">
+                        <h2 class="h6 fw-bold mb-1"><i class="bi bi-patch-check-fill me-2"></i>Hồ sơ đã được phê duyệt</h2>
+                        <p class="small mb-0">Vui lòng đăng xuất và đăng nhập lại nếu bạn chưa thấy menu Studio Giảng viên.</p>
+                    </div>
+                }
+                else
+                {
+                    @if (Model.LatestRequest != null && Model.LatestRequest.Status == TrangThaiYeuCauGiangVienEnum.Rejected)
+                    {
+                        <div class="alert alert-danger border-0 rounded-4 p-4 mb-4">
+                            <h2 class="h6 fw-bold mb-1"><i class="bi bi-x-octagon-fill me-2"></i>Yêu cầu trước đó chưa đạt duyệt</h2>
+                            <p class="small mb-1"><strong>Phản hồi từ Quản trị viên:</strong> @Model.LatestRequest.RejectionReason</p>
+                            <p class="small mb-0">Vui lòng bổ sung hồ sơ bên dưới và gửi lại để xét duyệt.</p>
+                        </div>
+                    }
+
+                    <form asp-action="Index" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3 mb-4"></div>
+
+                        <div class="hl-form-block">
+                            <div class="hl-form-block-head">
+                                <h2 class="hl-form-block-title">1. Năng lực &amp; Kinh nghiệm giảng dạy</h2>
+                                <p class="hl-form-block-desc">Mô tả rõ lĩnh vực chuyên môn chính và dự định nội dung bạn sẽ xây dựng.</p>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-12 col-md-8">
+                                    <label asp-for="Expertise" class="form-label"></label>
+                                    <input asp-for="Expertise" class="form-control" placeholder="Ví dụ: Lập trình ASP.NET Core 8, SQL Server & Cloud" />
+                                    <span asp-validation-for="Expertise" class="text-danger small d-block mt-1"></span>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label asp-for="ExperienceYears" class="form-label"></label>
+                                    <input asp-for="ExperienceYears" type="number" min="0" max="60" class="form-control" />
+                                    <span asp-validation-for="ExperienceYears" class="text-danger small d-block mt-1"></span>
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="Bio" class="form-label"></label>
+                                    <textarea asp-for="Bio" rows="5" class="form-control" placeholder="Giới thiệu chi tiết kinh nghiệm làm việc, dự án đã triển khai và chủ đề khóa học bạn dự kiến giảng dạy..."></textarea>
+                                    <span asp-validation-for="Bio" class="text-danger small d-block mt-1"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hl-form-block">
+                            <div class="hl-form-block-head">
+                                <h2 class="hl-form-block-title">2. Hồ sơ minh chứng</h2>
+                                <p class="hl-form-block-desc">Tải lên CV cá nhân và bằng cấp/chứng chỉ liên quan (PDF, DOCX, JPG, PNG).</p>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-12">
+                                    <div class="hl-file-zone">
+                                        <label asp-for="CvFile" class="form-label"></label>
+                                        <input asp-for="CvFile" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt" class="form-control" />
+                                        <span asp-validation-for="CvFile" class="text-danger small d-block mt-1"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="hl-file-zone">
+                                        <label asp-for="CertificateFile" class="form-label"></label>
+                                        <input asp-for="CertificateFile" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt" class="form-control" />
+                                        <span asp-validation-for="CertificateFile" class="text-danger small d-block mt-1"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hl-form-footer">
+                            <span class="small text-muted">
+                                <i class="bi bi-clock text-huit me-1" aria-hidden="true"></i>Thời gian phản hồi hồ sơ trung bình 1–2 ngày làm việc.
+                            </span>
+                            <button type="submit" class="btn btn-orange fw-semibold d-inline-flex align-items-center justify-content-center">
+                                <i class="bi bi-send-check me-2" aria-hidden="true"></i>Gửi hồ sơ xét duyệt
+                            </button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4" data-reveal="up">
+            <div class="hl-form-surface sticky-xl-top" style="top: 92px;">
+                <h2 class="hl-form-block-title mb-3">Quyền lợi Giảng viên</h2>
+                <div class="vstack gap-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="stat-icon flex-shrink-0"><i class="bi bi-easel2-fill"></i></div>
+                        <div>
+                            <div class="fw-bold small mb-1">Studio biên soạn toàn diện</div>
+                            <div class="small text-muted lh-base">Tự chủ xây dựng chương trình, tải bài giảng video HD và ngân hàng đề thi Excel.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="stat-icon flex-shrink-0"><i class="bi bi-cash-stack"></i></div>
+                        <div>
+                            <div class="fw-bold small mb-1">Doanh thu chia sẻ minh bạch</div>
+                            <div class="small text-muted lh-base">Thống kê học viên và thu nhập thực nhận theo từng đơn hàng theo thời gian thực.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="stat-icon flex-shrink-0"><i class="bi bi-award-fill"></i></div>
+                        <div>
+                            <div class="fw-bold small mb-1">Thương hiệu học thuật số</div>
+                            <div class="small text-muted lh-base">Đồng hành giảng dạy và cấp chứng chỉ định danh QR tới cộng đồng học viên HUIT.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,4 +1,4 @@
-﻿@model ErrorViewModel
+@model LoiViewModel
 @{
     ViewData["Title"] = "Đã xảy ra lỗi";
 }
@@ -23,10 +23,10 @@
             }
 
             <div class="d-flex flex-wrap justify-content-center gap-2">
-                <a class="btn btn-huit px-4" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="btn btn-huit px-4" asp-area="" asp-controller="TrangChu" asp-action="Index">
                     <i class="bi bi-house-door me-1"></i> Về trang chủ
                 </a>
-                <a class="btn btn-outline-orange px-4" asp-area="" asp-controller="Courses" asp-action="Index">
+                <a class="btn btn-outline-orange px-4" asp-area="" asp-controller="KhoaHoc" asp-action="Index">
                     <i class="bi bi-compass me-1"></i> Xem khóa học
                 </a>
             </div>

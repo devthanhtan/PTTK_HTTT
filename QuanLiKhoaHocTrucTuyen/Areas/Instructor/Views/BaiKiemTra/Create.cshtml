@@ -1,0 +1,137 @@
+@model QuanLiKhoaHocTrucTuyen.Areas.Instructor.ViewModels.BieuMauBaiKiemTraViewModel
+@{
+    ViewData["Title"] = "Tạo bài kiểm tra";
+    ViewData["AreaTitle"] = "Kênh Giảng viên";
+}
+
+<section class="hl-section pt-0">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="hl-page-head d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" data-reveal="up">
+                <div>
+                    <div class="hl-eyebrow mb-1">HUIT Learning · Khảo thí &amp; Đánh giá</div>
+                    <h1 class="h3 fw-bold mb-1">Tạo bài kiểm tra / Bài thi cuối khóa</h1>
+                    <p class="small text-muted mb-0">Khóa học: <strong class="text-huit">@ViewBag.CourseTitle</strong></p>
+                </div>
+                <a asp-action="Index" asp-route-courseId="@Model.CourseId"
+                   class="btn btn-outline-huit rounded-3 px-3 d-inline-flex align-items-center flex-shrink-0" style="min-height: 44px;">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Quay lại
+                </a>
+            </div>
+
+            <div class="hl-form-surface" data-reveal="up">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="CourseId" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3 py-2 mb-4" role="alert"></div>
+
+                    <div class="hl-form-block">
+                        <div class="hl-form-block__head">
+                            <h2 class="hl-form-block__title">1. Thông tin &amp; Cấu hình bài kiểm tra</h2>
+                            <p class="hl-form-block__desc">Thiết lập tiêu đề, chương áp dụng, thời gian làm bài và mức điểm đạt chuẩn.</p>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label asp-for="Title" class="form-label">Tên bài kiểm tra / Đề thi</label>
+                                <input asp-for="Title" class="form-control" placeholder="Ví dụ: Bài thi cuối khóa ASP.NET Core 8 MVC" />
+                                <span asp-validation-for="Title" class="text-danger small d-block mt-1"></span>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label asp-for="ChapterId" class="form-label">Gắn với Chương học (nếu là kiểm tra chương)</label>
+                                <select asp-for="ChapterId" class="form-select">
+                                    <option value="">-- Không thuộc chương cụ thể --</option>
+                                    @foreach (var ch in Model.CourseChapters)
+                                    {
+                                        <option value="@ch.Id">Chương @ch.SortOrder: @ch.Title</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-6 d-flex align-items-end">
+                                <label class="hl-check-card w-100 mb-0">
+                                    <input asp-for="IsFinalExam" class="form-check-input" />
+                                    <div>
+                                        <div class="fw-semibold small text-dark">Đặt làm Bài thi cuối khóa (cấp chứng chỉ)</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">Chỉ mở khóa khi học viên hoàn thành 100% tiến độ học.</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                <label asp-for="DurationMinutes" class="form-label">Thời gian làm bài (phút)</label>
+                                <input asp-for="DurationMinutes" class="form-control" />
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                <label asp-for="PassingScorePercent" class="form-label">Điểm đạt chuẩn (%)</label>
+                                <input asp-for="PassingScorePercent" class="form-control" />
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                <label asp-for="MaxAttempts" class="form-label">Số lượt thi tối đa</label>
+                                <input asp-for="MaxAttempts" class="form-control" />
+                                <div class="form-text">Nhập 0 nếu không giới hạn lượt.</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label">Hướng dẫn / Lưu ý trước khi thi</label>
+                                <textarea asp-for="Description" rows="3" class="form-control" style="min-height: 96px;" placeholder="Ghi chú nội dung ôn tập hoặc quy chế làm bài cho học viên..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hl-form-block">
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
+                            <div class="hl-form-block__head mb-0">
+                                <h2 class="hl-form-block__title">2. Chọn câu hỏi từ Ngân hàng (@Model.AvailableQuestions.Count câu)</h2>
+                                <p class="hl-form-block__desc">Đánh dấu các câu hỏi sẽ xuất hiện trong bài kiểm tra này.</p>
+                            </div>
+                            @if (Model.AvailableQuestions.Any())
+                            {
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-huit rounded-3 px-3 flex-shrink-0"
+                                        style="min-height: 42px;"
+                                        onclick="document.querySelectorAll('input[name=SelectedQuestionIds]').forEach(c => c.checked = true)">
+                                    <i class="bi bi-check2-all me-1"></i>Chọn tất cả
+                                </button>
+                            }
+                        </div>
+
+                        @if (!Model.AvailableQuestions.Any())
+                        {
+                            <div class="alert alert-warning border-0 rounded-4 p-4 small mb-0">
+                                Khóa học chưa có câu hỏi nào. Hãy thêm câu hỏi trong mục <strong>Ngân hàng câu hỏi</strong> trước.
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="border rounded-4 p-3 p-md-4 bg-light-subtle vstack gap-2" style="max-height: 360px; overflow-y: auto;">
+                                @foreach (var q in Model.AvailableQuestions)
+                                {
+                                    <label class="hl-check-card bg-white py-2 px-3 mb-0">
+                                        <input class="form-check-input" type="checkbox" name="SelectedQuestionIds" value="@q.Id"
+                                               id="q_@q.Id" checked="@Model.SelectedQuestionIds.Contains(q.Id)" />
+                                        <span class="small text-dark">
+                                            <span class="badge badge-orange me-2">@(q.Topic ?? "Chung")</span>@q.Content
+                                        </span>
+                                    </label>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="hl-form-footer">
+                        <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-light border d-inline-flex align-items-center">Quay lại</a>
+                        <button type="submit" class="btn btn-orange fw-semibold d-inline-flex align-items-center">
+                            <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Lưu bài kiểm tra
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

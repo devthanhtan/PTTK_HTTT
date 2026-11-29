@@ -8,9 +8,9 @@
 
     var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    var isHome = string.IsNullOrEmpty(currentArea) && string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase);
-    var isCourses = string.IsNullOrEmpty(currentArea) && string.Equals(currentController, "Courses", StringComparison.OrdinalIgnoreCase);
-    var isCert = string.IsNullOrEmpty(currentArea) && string.Equals(currentController, "Certificate", StringComparison.OrdinalIgnoreCase);
+    var isHome = string.IsNullOrEmpty(currentArea) && string.Equals(currentController, "TrangChu", StringComparison.OrdinalIgnoreCase);
+    var isCourses = string.IsNullOrEmpty(currentArea) && string.Equals(currentController, "KhoaHoc", StringComparison.OrdinalIgnoreCase);
+    var isCert = string.IsNullOrEmpty(currentArea) && string.Equals(currentController, "ChungChi", StringComparison.OrdinalIgnoreCase);
     var isCart = string.Equals(currentArea, "Student", StringComparison.OrdinalIgnoreCase) && string.Equals(currentController, "Cart", StringComparison.OrdinalIgnoreCase);
     var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
@@ -43,7 +43,7 @@
     <header class="hl-header-wrap">
         <nav class="navbar navbar-expand-lg navbar-light app-navbar hl-floating-nav py-2" aria-label="Điều hướng chính">
             <div class="container">
-                <a class="navbar-brand brand-mark" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand brand-mark" asp-area="" asp-controller="TrangChu" asp-action="Index">
                     <span class="brand-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
                     <span>
                         HUIT <span class="text-orange">Learning</span>
@@ -64,24 +64,24 @@
                 <div class="collapse navbar-collapse" id="mainNavbar">
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
                         <li class="nav-item">
-                            <a class="nav-link @(isHome ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">
+                            <a class="nav-link @(isHome ? "active" : "")" asp-area="" asp-controller="TrangChu" asp-action="Index">
                                 <i class="bi bi-house-door text-huit me-1 d-lg-none" aria-hidden="true"></i>Trang chủ
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(isCourses ? "active" : "")" asp-area="" asp-controller="Courses" asp-action="Index">
+                            <a class="nav-link @(isCourses ? "active" : "")" asp-area="" asp-controller="KhoaHoc" asp-action="Index">
                                 <i class="bi bi-journal-code text-huit me-1 d-lg-none" aria-hidden="true"></i>Khóa học
                             </a>
                         </li>
-                        @await Component.InvokeAsync("CategoryMenu")
+                        @await Component.InvokeAsync("MenuDanhMuc")
                         <li class="nav-item">
-                            <a class="nav-link @(isCert ? "active" : "")" asp-area="" asp-controller="Certificate" asp-action="Verify">
+                            <a class="nav-link @(isCert ? "active" : "")" asp-area="" asp-controller="ChungChi" asp-action="Verify">
                                 <i class="bi bi-patch-check text-orange me-1" aria-hidden="true"></i>Tra cứu chứng chỉ
                             </a>
                         </li>
                     </ul>
 
-                    <form class="d-flex me-lg-3 my-2 my-lg-0 navbar-search-form" asp-area="" asp-controller="Courses" asp-action="Index" method="get" role="search">
+                    <form class="d-flex me-lg-3 my-2 my-lg-0 navbar-search-form" asp-area="" asp-controller="KhoaHoc" asp-action="Index" method="get" role="search">
                         <div class="input-group input-group-sm navbar-search-group">
                             <input class="form-control" type="search" name="keyword" value="@Context.Request.Query["keyword"]" placeholder="Tìm khóa học, kỹ năng..." aria-label="Tìm khóa học" />
                             <button class="btn btn-orange" type="submit" title="Tìm kiếm" aria-label="Tìm kiếm">
@@ -109,7 +109,7 @@
         <div class="container">
             <div class="row g-4 pb-4 border-bottom">
                 <div class="col-12 col-lg-4">
-                    <a class="brand-mark mb-3" asp-area="" asp-controller="Home" asp-action="Index">
+                    <a class="brand-mark mb-3" asp-area="" asp-controller="TrangChu" asp-action="Index">
                         <span class="brand-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
                         <span>
                             HUIT <span class="text-orange">Learning</span>
@@ -128,20 +128,20 @@
                 <div class="col-6 col-md-4 col-lg-2">
                     <div class="footer-heading">Khám phá</div>
                     <ul class="footer-links">
-                        <li><a asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Trang chủ</a></li>
-                        <li><a asp-area="" asp-controller="Courses" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Thư viện khóa học</a></li>
-                        <li><a asp-area="" asp-controller="Certificate" asp-action="Verify"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Xác thực chứng chỉ</a></li>
-                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Chính sách bảo mật</a></li>
+                        <li><a asp-area="" asp-controller="TrangChu" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Trang chủ</a></li>
+                        <li><a asp-area="" asp-controller="KhoaHoc" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Thư viện khóa học</a></li>
+                        <li><a asp-area="" asp-controller="ChungChi" asp-action="Verify"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Xác thực chứng chỉ</a></li>
+                        <li><a asp-area="" asp-controller="TrangChu" asp-action="Privacy"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Chính sách bảo mật</a></li>
                     </ul>
                 </div>
 
                 <div class="col-6 col-md-4 col-lg-3">
                     <div class="footer-heading">Không gian học tập</div>
                     <ul class="footer-links">
-                        <li><a asp-area="Student" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Khóa học của tôi</a></li>
-                        <li><a asp-area="Student" asp-controller="Cart" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Giỏ hàng &amp; Thanh toán</a></li>
-                        <li><a asp-area="Student" asp-controller="Certificates" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Chứng chỉ đạt được</a></li>
-                        <li><a asp-area="Student" asp-controller="InstructorApplication" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Trở thành Giảng viên</a></li>
+                        <li><a asp-area="Student" asp-controller="BangDieuKhien" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Khóa học của tôi</a></li>
+                        <li><a asp-area="Student" asp-controller="GioHang" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Giỏ hàng &amp; Thanh toán</a></li>
+                        <li><a asp-area="Student" asp-controller="ChungChi" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Chứng chỉ đạt được</a></li>
+                        <li><a asp-area="Student" asp-controller="DangKyGiangVien" asp-action="Index"><i class="bi bi-chevron-right small" aria-hidden="true"></i>Trở thành Giảng viên</a></li>
                     </ul>
                 </div>
 
@@ -167,8 +167,8 @@
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 pt-3 small text-muted">
                 <div>&copy; @DateTime.Now.Year <strong>HUIT Learning</strong>. Phát triển trên nền tảng ASP.NET Core MVC &amp; Modern Web 3D.</div>
                 <div class="d-flex align-items-center gap-3">
-                    <a class="text-muted" asp-area="" asp-controller="Courses" asp-action="Index">Danh mục đào tạo</a>
-                    <a class="text-muted" asp-area="" asp-controller="Certificate" asp-action="Verify">Tra cứu văn bằng</a>
+                    <a class="text-muted" asp-area="" asp-controller="KhoaHoc" asp-action="Index">Danh mục đào tạo</a>
+                    <a class="text-muted" asp-area="" asp-controller="ChungChi" asp-action="Verify">Tra cứu văn bằng</a>
                 </div>
             </div>
         </div>
@@ -183,28 +183,28 @@
     </button>
 
     <nav class="hl-mobile-bottom-nav d-lg-none" aria-label="Điều hướng nhanh di động">
-        <a class="hl-mobile-bottom-nav__item @(isHome ? "is-active" : "")" asp-area="" asp-controller="Home" asp-action="Index">
+        <a class="hl-mobile-bottom-nav__item @(isHome ? "is-active" : "")" asp-area="" asp-controller="TrangChu" asp-action="Index">
             <i class="bi @(isHome ? "bi-house-door-fill" : "bi-house-door")" aria-hidden="true"></i>
             <span>Trang chủ</span>
         </a>
-        <a class="hl-mobile-bottom-nav__item @(isCourses ? "is-active" : "")" asp-area="" asp-controller="Courses" asp-action="Index">
+        <a class="hl-mobile-bottom-nav__item @(isCourses ? "is-active" : "")" asp-area="" asp-controller="KhoaHoc" asp-action="Index">
             <i class="bi @(isCourses ? "bi-journal-code" : "bi-compass")" aria-hidden="true"></i>
             <span>Khóa học</span>
         </a>
         @if (isSignedIn)
         {
-            <a class="hl-mobile-bottom-nav__item @(isCart ? "is-active" : "")" asp-area="Student" asp-controller="Cart" asp-action="Index">
+            <a class="hl-mobile-bottom-nav__item @(isCart ? "is-active" : "")" asp-area="Student" asp-controller="GioHang" asp-action="Index">
                 <i class="bi @(isCart ? "bi-cart-fill" : "bi-cart3")" aria-hidden="true"></i>
                 <span>Giỏ hàng</span>
             </a>
-            <a class="hl-mobile-bottom-nav__item" asp-area="Student" asp-controller="Dashboard" asp-action="Index">
+            <a class="hl-mobile-bottom-nav__item" asp-area="Student" asp-controller="BangDieuKhien" asp-action="Index">
                 <i class="bi bi-mortarboard" aria-hidden="true"></i>
                 <span>Học tập</span>
             </a>
         }
         else
         {
-            <a class="hl-mobile-bottom-nav__item @(isCert ? "is-active" : "")" asp-area="" asp-controller="Certificate" asp-action="Verify">
+            <a class="hl-mobile-bottom-nav__item @(isCert ? "is-active" : "")" asp-area="" asp-controller="ChungChi" asp-action="Verify">
                 <i class="bi bi-patch-check" aria-hidden="true"></i>
                 <span>Chứng chỉ</span>
             </a>

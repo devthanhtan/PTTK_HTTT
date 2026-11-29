@@ -5,146 +5,156 @@
 }
 
 <style>
-    .hl-auth-shell {
-        border-radius: 1.5rem;
-        overflow: hidden;
-        border: 1px solid rgba(15, 23, 42, 0.08);
-        box-shadow: 0 24px 48px -20px rgba(15, 23, 42, 0.14);
+    .hl-min-auth-card {
+        max-width: 430px;
+        margin: 0 auto;
         background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 1.25rem;
+        box-shadow: 0 20px 44px -24px rgba(15, 23, 42, 0.16);
     }
 
-    .hl-auth-brand-panel {
-        background:
-            radial-gradient(circle at 82% 18%, rgba(249, 115, 22, 0.25), transparent 46%),
-            radial-gradient(circle at 12% 88%, rgba(56, 189, 248, 0.2), transparent 48%),
-            linear-gradient(150deg, #0b162c 0%, #102a5c 58%, #0f172a 100%);
-        color: #ffffff;
+    .hl-social-btn {
+        min-height: 44px;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        background: #ffffff;
+        color: #0f172a;
+        font-weight: 600;
+        font-size: 0.875rem;
+        border-radius: 0.75rem;
+        transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .hl-social-btn:hover {
+        background: #f8fafc;
+        border-color: rgba(15, 76, 129, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .hl-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #94a3b8;
+        font-size: 0.78rem;
+    }
+
+    .hl-divider::before,
+    .hl-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(15, 23, 42, 0.08);
+    }
+
+    .hl-auth-input {
+        min-height: 44px;
+        border-radius: 0.75rem;
+        border-color: rgba(15, 23, 42, 0.14);
+        font-size: 0.92rem;
+    }
+
+    .hl-auth-input:focus {
+        border-color: var(--hl-brand);
+        box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+
+    .hl-pw-toggle {
+        position: absolute;
+        right: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        width: 34px;
+        height: 34px;
+        border-radius: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hl-pw-toggle:hover {
+        color: #0f172a;
+        background: #f1f5f9;
     }
 </style>
 
-<section class="hl-section py-3 py-md-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-xl-10">
-            <div class="hl-auth-shell" data-reveal="up">
-                <div class="row g-0">
-                    <!-- LEFT BRAND PANEL -->
-                    <div class="col-12 col-lg-5 hl-auth-brand-panel p-4 p-md-5 d-flex flex-column justify-content-between">
-                        <div>
-                            <div class="d-inline-flex align-items-center gap-2 mb-4">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-3 shadow-sm"
-                                      style="width: 44px; height: 44px; background: linear-gradient(135deg, #1d4ed8, #f97316); color: #fff;">
-                                    <i class="bi bi-mortarboard-fill fs-5" aria-hidden="true"></i>
-                                </span>
-                                <span class="fw-bold fs-5 tracking-tight">HUIT Learning</span>
-                            </div>
+<section class="py-3 py-md-5">
+    <div class="hl-min-auth-card p-4 p-sm-5" data-reveal="up">
+        <div class="text-center mb-4">
+            <a asp-area="" asp-controller="TrangChu" asp-action="Index" class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3 text-decoration-none"
+               style="width: 44px; height: 44px; background: linear-gradient(135deg, #0f4c81, #f97316); color: #fff;">
+                <i class="bi bi-mortarboard-fill fs-5" aria-hidden="true"></i>
+            </a>
+            <h1 class="h4 fw-bold mb-1">Đăng nhập</h1>
+            <p class="text-muted small mb-0">Chào mừng bạn quay lại HUIT Learning</p>
+        </div>
 
-                            <span class="hl-eyebrow text-warning d-block mb-2">Cổng học tập số thế hệ mới</span>
-                            <h2 class="h3 fw-bold text-white mb-3 lh-sm">
-                                Tiếp nối hành trình chinh phục tri thức cùng HUIT Learning
-                            </h2>
-                            <p class="small text-white-50 mb-4">
-                                Truy cập ngay kho bài giảng HD, tiếp tục tiến độ học tập đã đồng bộ từng giây và theo dõi chứng chỉ điện tử định danh mã QR.
-                            </p>
-                        </div>
+        <form id="account" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3 py-2 mb-3" role="alert"></div>
 
-                        <ul class="list-unstyled small text-white-50 vstack gap-2 mb-0 pt-3 border-top border-white border-opacity-10">
-                            <li><i class="bi bi-check-circle-fill text-orange me-2" aria-hidden="true"></i>Đồng bộ tiến độ video trên mọi thiết bị</li>
-                            <li><i class="bi bi-check-circle-fill text-orange me-2" aria-hidden="true"></i>Phòng thi trắc nghiệm tính giờ tự động</li>
-                            <li><i class="bi bi-check-circle-fill text-orange me-2" aria-hidden="true"></i>Chứng chỉ số PDF tích hợp QR xác thực 24/7</li>
-                        </ul>
+            @if (!string.IsNullOrEmpty(Model.UnconfirmedEmail))
+            {
+                <div class="alert alert-warning small rounded-3 py-2 px-3 mb-3 d-flex align-items-center justify-content-between gap-2">
+                    <span>Email chưa kích hoạt OTP.</span>
+                    <a asp-page="./RegisterConfirmation" asp-route-email="@Model.UnconfirmedEmail" class="btn btn-sm btn-orange rounded-pill px-3 text-nowrap">Nhập OTP</a>
+                </div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label small fw-semibold mb-1"></label>
+                <input asp-for="Input.Email" class="form-control hl-auth-input" autocomplete="username" placeholder="ten@gmail.com" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label asp-for="Input.Password" class="form-label small fw-semibold mb-0"></label>
+                    <a asp-page="./ForgotPassword" class="small text-decoration-none">Quên mật khẩu?</a>
+                </div>
+                <div class="position-relative">
+                    <input asp-for="Input.Password" class="form-control hl-auth-input pe-5" autocomplete="current-password" placeholder="Nhập mật khẩu" />
+                    <button type="button" class="hl-pw-toggle" data-toggle-pw="Input_Password" aria-label="Hiện hoặc ẩn mật khẩu">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4 small">
+                <input class="form-check-input" asp-for="Input.RememberMe" />
+                <label class="form-check-label text-muted" asp-for="Input.RememberMe"></label>
+            </div>
+
+            <button id="login-submit" type="submit" class="btn btn-huit rounded-3 w-100 py-2 fw-semibold" style="min-height: 44px;">
+                Đăng nhập
+            </button>
+        </form>
+
+        <div class="text-center mt-4 small text-muted">
+            Chưa có tài khoản?
+            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-huit text-decoration-none">Đăng ký ngay</a>
+        </div>
+
+        <div class="text-center mt-3 pt-3 border-top">
+            <button class="btn btn-link btn-sm text-muted text-decoration-none p-0" type="button" data-bs-toggle="collapse" data-bs-target="#demoAccountsBox" aria-expanded="false" aria-controls="demoAccountsBox">
+                <i class="bi bi-key me-1" aria-hidden="true"></i>Tài khoản trải nghiệm nhanh
+            </button>
+            <div class="collapse mt-2 text-start" id="demoAccountsBox">
+                <div class="p-2.5 bg-light border rounded-3 small vstack gap-1 p-2">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="text-truncate"><strong>Admin:</strong> <code>admin@eduspark.vn</code></span>
+                        <button type="button" class="btn btn-sm btn-outline-huit rounded-pill py-0 px-2 demo-fill-btn" data-email="admin@eduspark.vn" data-pass="Admin12345">Điền</button>
                     </div>
-
-                    <!-- RIGHT AUTH FORM PANEL -->
-                    <div class="col-12 col-lg-7 p-4 p-md-5">
-                        <div class="mb-4">
-                            <span class="hl-eyebrow text-orange">Tài khoản thành viên</span>
-                            <h1 class="h3 fw-bold mt-1 mb-1">Đăng nhập hệ thống</h1>
-                            <p class="text-muted small mb-0">Chào mừng bạn quay lại hệ sinh thái học tập &amp; giảng dạy số</p>
-                        </div>
-
-                        <form id="account" method="post">
-                            <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3 py-2" role="alert"></div>
-
-                            <div class="mb-3">
-                                <label asp-for="Input.Email" class="form-label fw-semibold small"></label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope" aria-hidden="true"></i></span>
-                                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="ten@email.com" />
-                                </div>
-                                <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                            </div>
-
-                            <div class="mb-3">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <label asp-for="Input.Password" class="form-label fw-semibold small mb-1"></label>
-                                    <a asp-page="./ForgotPassword" class="small text-decoration-none">Quên mật khẩu?</a>
-                                </div>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light text-muted"><i class="bi bi-lock" aria-hidden="true"></i></span>
-                                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn" />
-                                </div>
-                                <span asp-validation-for="Input.Password" class="text-danger small"></span>
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center mb-4 small">
-                                <div class="form-check">
-                                    <input class="form-check-input" asp-for="Input.RememberMe" />
-                                    <label class="form-check-label" asp-for="Input.RememberMe"></label>
-                                </div>
-                            </div>
-
-                            <button id="login-submit" type="submit" class="btn btn-orange rounded-pill w-100 py-2 fw-semibold">
-                                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Đăng nhập hệ thống
-                            </button>
-                        </form>
-
-                        @if (Model.ExternalLogins.Count > 0)
-                        {
-                            <div class="text-center my-3 text-muted small">hoặc tiếp tục với</div>
-                            <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-                                <div class="vstack gap-2">
-                                    @foreach (var provider in Model.ExternalLogins)
-                                    {
-                                        <button type="submit" class="btn btn-outline-secondary rounded-pill w-100 py-2" name="provider" value="@provider.Name">
-                                            <i class="bi bi-google text-danger me-2" aria-hidden="true"></i> Đăng nhập bằng @provider.DisplayName
-                                        </button>
-                                    }
-                                </div>
-                            </form>
-                        }
-
-                        <div class="text-center mt-4 small">
-                            <div>
-                                Chưa có tài khoản?
-                                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none">Đăng ký miễn phí</a>
-                            </div>
-                            <div class="mt-1">
-                                <a asp-page="./ResendEmailConfirmation" class="text-muted text-decoration-none">Gửi lại email kích hoạt tài khoản</a>
-                            </div>
-                        </div>
-
-                        <!-- QUICK-FILL DEMO ACCOUNTS -->
-                        <div class="mt-4 pt-3 border-top">
-                            <button class="btn btn-sm btn-light border rounded-pill w-100 text-dark py-2" type="button" data-bs-toggle="collapse" data-bs-target="#demoAccountsBox" aria-expanded="false" aria-controls="demoAccountsBox">
-                                <i class="bi bi-key-fill me-1 text-orange" aria-hidden="true"></i> Tài khoản mẫu trải nghiệm nhanh
-                            </button>
-                            <div class="collapse mt-2" id="demoAccountsBox">
-                                <div class="p-3 bg-light border rounded-4 small vstack gap-2">
-                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
-                                        <span><strong>Quản trị:</strong> <code>admin@eduspark.vn</code> / <code>Admin12345</code></span>
-                                        <button type="button" class="btn btn-sm btn-outline-huit rounded-pill py-0 px-3 demo-fill-btn" data-email="admin@eduspark.vn" data-pass="Admin12345">Điền</button>
-                                    </div>
-                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
-                                        <span><strong>Giảng viên:</strong> <code>instructor@eduspark.vn</code> / <code>Instructor12345</code></span>
-                                        <button type="button" class="btn btn-sm btn-outline-huit rounded-pill py-0 px-3 demo-fill-btn" data-email="instructor@eduspark.vn" data-pass="Instructor12345">Điền</button>
-                                    </div>
-                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
-                                        <span><strong>Học viên:</strong> <code>student@eduspark.vn</code> / <code>Student12345</code></span>
-                                        <button type="button" class="btn btn-sm btn-outline-huit rounded-pill py-0 px-3 demo-fill-btn" data-email="student@eduspark.vn" data-pass="Student12345">Điền</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="text-truncate"><strong>GV:</strong> <code>instructor@eduspark.vn</code></span>
+                        <button type="button" class="btn btn-sm btn-outline-huit rounded-pill py-0 px-2 demo-fill-btn" data-email="instructor@eduspark.vn" data-pass="Instructor12345">Điền</button>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="text-truncate"><strong>HV:</strong> <code>student@eduspark.vn</code></span>
+                        <button type="button" class="btn btn-sm btn-outline-huit rounded-pill py-0 px-2 demo-fill-btn" data-email="student@eduspark.vn" data-pass="Student12345">Điền</button>
                     </div>
                 </div>
             </div>
@@ -155,6 +165,15 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.togglePw);
+                if (!input) return;
+                const isPwd = input.type === 'password';
+                input.type = isPwd ? 'text' : 'password';
+                btn.innerHTML = isPwd ? '<i class="bi bi-eye-slash" aria-hidden="true"></i>' : '<i class="bi bi-eye" aria-hidden="true"></i>';
+            });
+        });
         document.querySelectorAll('.demo-fill-btn').forEach(btn => {
             btn.addEventListener('click', function () {
                 const emailInput = document.getElementById('Input_Email');

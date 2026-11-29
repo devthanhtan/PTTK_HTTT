@@ -1,42 +1,213 @@
 @page
 @model QuanLiKhoaHocTrucTuyen.Areas.Identity.Pages.Account.RegisterConfirmationModel
 @{
-    ViewData["Title"] = "Xác thực email tài khoản - HUIT Learning";
+    ViewData["Title"] = "Xác thực mã OTP - HUIT Learning";
 }
 
-<section class="hl-section py-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-8 col-lg-6">
-            <div class="hl-bento-card app-card p-4 p-md-5 text-center shadow-sm" data-reveal="up">
-                <div class="stat-icon mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
-                    <i class="bi bi-envelope-check-fill" aria-hidden="true"></i>
-                </div>
-                <span class="hl-eyebrow text-orange">Bước cuối cùng</span>
-                <h1 class="h3 fw-bold mt-1 mb-2">Kiểm tra email để kích hoạt tài khoản</h1>
-                <p class="text-muted small mb-4">
-                    Hệ thống <strong>HUIT Learning</strong> đã gửi liên kết xác thực tới địa chỉ <strong class="text-dark">@Model.Email</strong>.
-                    Vui lòng xác nhận email để bắt đầu học tập.
-                </p>
+<style>
+    .hl-otp-card {
+        max-width: 440px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 1.25rem;
+        box-shadow: 0 20px 44px -24px rgba(15, 23, 42, 0.16);
+    }
 
-                @if (Model.DisplayConfirmAccountLink && !string.IsNullOrEmpty(Model.EmailConfirmationUrl))
-                {
-                    <div class="alert bg-light border text-start rounded-4 p-3 p-md-4 mb-4">
-                        <div class="fw-bold mb-1 text-huit">
-                            <i class="bi bi-terminal-fill me-1" aria-hidden="true"></i> Chế độ giả lập Email (UseMockServices = true)
-                        </div>
-                        <p class="small text-muted mb-3">
-                            Thư xác thực đã lưu tại <code style="font-family: 'JetBrains Mono', monospace;">App_Data/MockEmails</code>. Bạn có thể kích hoạt nhanh tài khoản bằng nút dưới đây:
-                        </p>
-                        <a id="confirm-link" href="@Model.EmailConfirmationUrl" class="btn btn-orange btn-sm rounded-pill px-4 py-2 fw-semibold">
-                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Xác thực email ngay
-                        </a>
-                    </div>
-                }
+    .hl-otp-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 0.5rem;
+        max-width: 336px;
+        margin: 0 auto;
+    }
 
-                <a asp-page="./Login" class="btn btn-outline-huit rounded-pill px-4">
-                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Quay lại trang đăng nhập
-                </a>
+    .hl-otp-box {
+        width: 100%;
+        height: 54px;
+        text-align: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #0b192c;
+        border: 1.5px solid rgba(15, 23, 42, 0.16);
+        border-radius: 0.75rem;
+        background: #f8fafc;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .hl-otp-box:focus {
+        outline: none;
+        background: #ffffff;
+        border-color: var(--hl-brand);
+        box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14);
+    }
+
+    .hl-otp-box.has-value {
+        background: #ffffff;
+        border-color: var(--hl-brand);
+    }
+</style>
+
+<section class="py-3 py-md-5">
+    <div class="hl-otp-card p-4 p-sm-5 text-center" data-reveal="up">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+             style="width: 56px; height: 56px; background: var(--hl-surface-tint); color: var(--hl-brand);">
+            <i class="bi bi-envelope-check fs-4" aria-hidden="true"></i>
+        </div>
+
+        <h1 class="h4 fw-bold mb-1">Nhập mã xác thực OTP</h1>
+        <p class="text-muted small mb-4">
+            Mã gồm 6 chữ số đã được gửi tới <strong class="text-dark">@Model.Email</strong>.
+            Mã có hiệu lực trong 10 phút.
+        </p>
+
+        @if (!string.IsNullOrEmpty(Model.StatusMessage))
+        {
+            <div class="alert alert-success small rounded-3 py-2 mb-3 text-start" role="status">
+                <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>@Model.StatusMessage
             </div>
+        }
+
+        <form method="post" asp-page-handler="VerifyOtp" id="otpVerifyForm" novalidate>
+            <input type="hidden" asp-for="Email" />
+            <input type="hidden" asp-for="ReturnUrl" />
+            <input type="hidden" asp-for="OtpCode" id="OtpCodeHidden" />
+
+            <div asp-validation-summary="All" class="alert alert-danger small rounded-3 py-2 mb-3 text-start" role="alert"></div>
+
+            <div class="hl-otp-grid mb-4" role="group" aria-label="Nhập 6 chữ số mã OTP">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <input type="text"
+                           inputmode="numeric"
+                           pattern="[0-9]*"
+                           maxlength="1"
+                           autocomplete="@(i == 0 ? "one-time-code" : "off")"
+                           class="hl-otp-box"
+                           data-otp-index="@i"
+                           aria-label="Chữ số thứ @(i + 1)" />
+                }
+            </div>
+
+            <button type="submit" id="verifyOtpBtn" class="btn btn-huit rounded-3 w-100 py-2 fw-semibold mb-3" style="min-height: 44px;">
+                Xác thực &amp; kích hoạt tài khoản
+            </button>
+        </form>
+
+        <form method="post" asp-page-handler="ResendOtp" class="mb-3">
+            <input type="hidden" asp-for="Email" />
+            <input type="hidden" asp-for="ReturnUrl" />
+            <span class="small text-muted">Không nhận được mã?</span>
+            <button type="submit"
+                    id="resendOtpBtn"
+                    class="btn btn-link btn-sm fw-semibold text-huit text-decoration-none p-0 ms-1"
+                    data-cooldown="@Model.ResendCooldownSeconds"
+                    @(Model.ResendCooldownSeconds > 0 ? "disabled" : null)>
+                @(Model.ResendCooldownSeconds > 0 ? $"Gửi lại sau {Model.ResendCooldownSeconds}s" : "Gửi lại mã OTP")
+            </button>
+        </form>
+
+        @if (!Model.IsRealSmtpConfigured && !string.IsNullOrEmpty(Model.MockOtpCode))
+        {
+            <div class="alert bg-light border rounded-3 text-start small p-3 mb-3">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                    <span class="fw-semibold text-huit"><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Mã xác thực hệ thống</span>
+                    <button type="button" id="fillMockOtpBtn" data-mock-otp="@Model.MockOtpCode" class="btn btn-sm btn-outline-huit rounded-pill py-0 px-2">Điền mã</button>
+                </div>
+                <div class="text-muted">
+                    Mã OTP: <strong class="font-mono text-dark fs-6">@Model.MockOtpCode</strong>
+                </div>
+            </div>
+        }
+
+        <div class="pt-3 border-top">
+            <a asp-page="./Login" class="small text-muted text-decoration-none">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại đăng nhập
+            </a>
         </div>
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const boxes = Array.from(document.querySelectorAll('.hl-otp-box'));
+            const hidden = document.getElementById('OtpCodeHidden');
+            const form = document.getElementById('otpVerifyForm');
+
+            const syncHidden = () => {
+                const code = boxes.map(b => b.value.replace(/\D/g, '')).join('');
+                if (hidden) hidden.value = code;
+                boxes.forEach(b => b.classList.toggle('has-value', b.value.length > 0));
+            };
+
+            const fillCode = (raw) => {
+                const digits = (raw || '').replace(/\D/g, '').slice(0, 6);
+                boxes.forEach((b, idx) => { b.value = digits[idx] || ''; });
+                syncHidden();
+                const nextIdx = Math.min(digits.length, 5);
+                boxes[nextIdx]?.focus();
+            };
+
+            boxes.forEach((box, idx) => {
+                box.addEventListener('input', (e) => {
+                    const val = e.target.value.replace(/\D/g, '');
+                    if (val.length > 1) {
+                        fillCode(val);
+                        return;
+                    }
+                    e.target.value = val;
+                    syncHidden();
+                    if (val && idx < boxes.length - 1) {
+                        boxes[idx + 1].focus();
+                    }
+                });
+
+                box.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !box.value && idx > 0) {
+                        boxes[idx - 1].focus();
+                        boxes[idx - 1].value = '';
+                        syncHidden();
+                    }
+                });
+
+                box.addEventListener('paste', (e) => {
+                    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                    if (pasted.replace(/\D/g, '').length > 0) {
+                        e.preventDefault();
+                        fillCode(pasted);
+                    }
+                });
+            });
+
+            if (form) {
+                form.addEventListener('submit', syncHidden);
+            }
+
+            const mockBtn = document.getElementById('fillMockOtpBtn');
+            if (mockBtn) {
+                mockBtn.addEventListener('click', () => fillCode(mockBtn.dataset.mockOtp));
+            }
+
+            const resendBtn = document.getElementById('resendOtpBtn');
+            if (resendBtn) {
+                let left = parseInt(resendBtn.dataset.cooldown || '0', 10);
+                if (left > 0) {
+                    const timer = setInterval(() => {
+                        left--;
+                        if (left <= 0) {
+                            clearInterval(timer);
+                            resendBtn.disabled = false;
+                            resendBtn.textContent = 'Gửi lại mã OTP';
+                        } else {
+                            resendBtn.textContent = `Gửi lại sau ${left}s`;
+                        }
+                    }, 1000);
+                }
+            }
+
+            boxes[0]?.focus();
+        })();
+    </script>
+}

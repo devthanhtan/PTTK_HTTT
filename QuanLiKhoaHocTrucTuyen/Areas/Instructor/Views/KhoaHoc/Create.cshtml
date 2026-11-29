@@ -1,0 +1,144 @@
+@model QuanLiKhoaHocTrucTuyen.Areas.Instructor.ViewModels.BieuMauKhoaHocViewModel
+@{
+    ViewData["Title"] = "Tạo khóa học mới";
+    ViewData["AreaTitle"] = "Kênh Giảng viên";
+}
+
+<section class="hl-section pt-0">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="hl-page-head d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" data-reveal="up">
+                <div>
+                    <div class="hl-eyebrow mb-1">HUIT Learning · Studio Giảng viên</div>
+                    <h1 class="h3 fw-bold mb-1">Tạo khóa học mới</h1>
+                    <p class="text-muted small mb-0">Khóa học mới tạo sẽ ở trạng thái Nháp cho đến khi bạn hoàn thiện giáo trình và gửi Admin duyệt.</p>
+                </div>
+                <a asp-action="Index" class="btn btn-outline-huit rounded-3 px-3 d-inline-flex align-items-center flex-shrink-0" style="min-height: 44px;">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Quay lại danh sách
+                </a>
+            </div>
+
+            <div class="hl-form-surface" data-reveal="up">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3 py-2 mb-4" role="alert"></div>
+
+                    <!-- Section 1: Course Basics -->
+                    <div class="hl-form-block">
+                        <div class="hl-form-block__head">
+                            <h2 class="hl-form-block__title">1. Thông tin cơ bản</h2>
+                            <p class="hl-form-block__desc">Đặt tiêu đề rõ ràng, chọn đúng chuyên ngành, trình độ và mức học phí.</p>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label asp-for="Title" class="form-label">Tên khóa học</label>
+                                <input asp-for="Title" class="form-control" placeholder="Ví dụ: Lập trình Web ASP.NET Core 8 MVC Thực Chiến" />
+                                <span asp-validation-for="Title" class="text-danger small d-block mt-1"></span>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label asp-for="CategoryId" class="form-label">Danh mục chuyên ngành</label>
+                                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select"></select>
+                                <span asp-validation-for="CategoryId" class="text-danger small d-block mt-1"></span>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label asp-for="Level" class="form-label">Trình độ</label>
+                                <select asp-for="Level" class="form-select">
+                                    <option value="Cơ bản">Cơ bản</option>
+                                    <option value="Trung cấp">Trung cấp</option>
+                                    <option value="Nâng cao">Nâng cao</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label asp-for="Price" class="form-label">Học phí (VNĐ)</label>
+                                <input asp-for="Price" type="number" step="1000" min="0" class="form-control" placeholder="499000" />
+                                <div class="form-text">Nhập 0 nếu khóa học miễn phí.</div>
+                                <span asp-validation-for="Price" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Descriptions -->
+                    <div class="hl-form-block">
+                        <div class="hl-form-block__head">
+                            <h2 class="hl-form-block__title">2. Mô tả nội dung khóa học</h2>
+                            <p class="hl-form-block__desc">Trình bày rõ mục tiêu đầu ra, công nghệ thực hành và đối tượng học viên phù hợp.</p>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label asp-for="ShortDescription" class="form-label">Tóm tắt ngắn gọn (1–2 câu)</label>
+                                <input asp-for="ShortDescription" class="form-control" placeholder="Ví dụ: Xây dựng hoàn chỉnh hệ thống LMS với ASP.NET Core 8, EF Core và SQL Server." />
+                                <span asp-validation-for="ShortDescription" class="text-danger small d-block mt-1"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label">Mô tả chi tiết khóa học</label>
+                                <textarea asp-for="Description" rows="6" class="form-control" placeholder="Mô tả chi tiết nội dung từng phần, yêu cầu kiến thức nền tảng và sản phẩm học viên đạt được sau khóa học..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Media & Cover -->
+                    <div class="hl-form-block">
+                        <div class="hl-form-block__head">
+                            <h2 class="hl-form-block__title">3. Ảnh bìa &amp; Video giới thiệu</h2>
+                            <p class="hl-form-block__desc">Ảnh bìa tỷ lệ 16:9 sắc nét giúp tăng tỷ lệ học viên nhấp vào khóa học.</p>
+                        </div>
+
+                        <div class="row g-4 align-items-start">
+                            <div class="col-12 col-lg-7">
+                                <div class="hl-file-zone">
+                                    <label asp-for="ThumbnailFile" class="form-label">Tải lên ảnh bìa khóa học (.jpg, .png, .webp)</label>
+                                    <input asp-for="ThumbnailFile" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" id="createThumbInput" />
+                                    <div class="form-text">Khuyến nghị kích thước 1280×720px (tỷ lệ 16:9).</div>
+                                    <span asp-validation-for="ThumbnailFile" class="text-danger small d-block mt-1"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-lg-5">
+                                <div class="ratio ratio-16x9 rounded-4 overflow-hidden border bg-light shadow-xs">
+                                    <img id="createThumbPreview"
+                                         src="/images/course-default.svg"
+                                         onerror="this.onerror=null;this.src='/images/course-default.svg';"
+                                         alt="Xem trước ảnh bìa"
+                                         class="w-100 h-100"
+                                         style="object-fit: cover;" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="IntroYoutubeId" class="form-label">Mã ID Video YouTube giới thiệu (tùy chọn)</label>
+                                <input asp-for="IntroYoutubeId" class="form-control" placeholder="Ví dụ: BfEjDD8mWYg" />
+                                <div class="form-text">Chỉ nhập phần ID sau <code>watch?v=</code> để hiển thị trailer giới thiệu trên trang chi tiết khóa học.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hl-form-footer">
+                        <a asp-action="Index" class="btn btn-light border d-inline-flex align-items-center">Hủy bỏ</a>
+                        <button type="submit" class="btn btn-orange fw-semibold d-inline-flex align-items-center">
+                            <i class="bi bi-save me-2" aria-hidden="true"></i>Lưu &amp; Soạn giáo trình
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('createThumbInput')?.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const preview = document.getElementById('createThumbPreview');
+            if (preview) preview.src = URL.createObjectURL(file);
+        });
+    </script>
+}

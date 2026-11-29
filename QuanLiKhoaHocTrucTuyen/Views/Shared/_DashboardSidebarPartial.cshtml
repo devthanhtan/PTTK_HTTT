@@ -24,22 +24,22 @@
             </div>
         </div>
         <div class="text-uppercase fw-bold text-muted px-2 mb-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">Quản trị hệ thống</div>
-        <a class="nav-link @Active("Admin", "Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
-            <i class="bi bi-speedometer2" aria-hidden="true"></i> Tổng quan &amp; Báo cáo
+        <a class="nav-link @Active("Admin", "BangDieuKhien")" asp-area="Admin" asp-controller="BangDieuKhien" asp-action="Index">
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i> Tổng quan &amp; Báo cáo
         </a>
-        <a class="nav-link @Active("Admin", "Users")" asp-area="Admin" asp-controller="Users" asp-action="Index">
+        <a class="nav-link @Active("Admin", "NguoiDung")" asp-area="Admin" asp-controller="NguoiDung" asp-action="Index">
             <i class="bi bi-people" aria-hidden="true"></i> Quản lý người dùng
         </a>
-        <a class="nav-link @Active("Admin", "InstructorRequests")" asp-area="Admin" asp-controller="InstructorRequests" asp-action="Index">
+        <a class="nav-link @Active("Admin", "YeuCauGiangVien")" asp-area="Admin" asp-controller="YeuCauGiangVien" asp-action="Index">
             <i class="bi bi-person-check" aria-hidden="true"></i> Duyệt Giảng viên
         </a>
-        <a class="nav-link @Active("Admin", "Courses")" asp-area="Admin" asp-controller="Courses" asp-action="Index">
+        <a class="nav-link @Active("Admin", "KhoaHoc")" asp-area="Admin" asp-controller="KhoaHoc" asp-action="Index">
             <i class="bi bi-journal-check" aria-hidden="true"></i> Kiểm duyệt khóa học
         </a>
-        <a class="nav-link @Active("Admin", "Commission")" asp-area="Admin" asp-controller="Commission" asp-action="Index">
+        <a class="nav-link @Active("Admin", "HoaHong")" asp-area="Admin" asp-controller="HoaHong" asp-action="Index">
             <i class="bi bi-percent" aria-hidden="true"></i> Cấu hình hoa hồng
         </a>
-        <a class="nav-link @Active("Admin", "Reviews")" asp-area="Admin" asp-controller="Reviews" asp-action="Index">
+        <a class="nav-link @Active("Admin", "DanhGia")" asp-area="Admin" asp-controller="DanhGia" asp-action="Index">
             <i class="bi bi-star-half" aria-hidden="true"></i> Kiểm soát đánh giá
         </a>
     }
@@ -57,22 +57,22 @@
             </div>
         </div>
         <div class="text-uppercase fw-bold text-muted px-2 mb-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">Kênh Giảng viên</div>
-        <a class="nav-link @Active("Instructor", "Dashboard")" asp-area="Instructor" asp-controller="Dashboard" asp-action="Index">
+        <a class="nav-link @Active("Instructor", "BangDieuKhien")" asp-area="Instructor" asp-controller="BangDieuKhien" asp-action="Index">
             <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Thống kê giảng dạy
         </a>
-        <a class="nav-link @Active("Instructor", "Courses")" asp-area="Instructor" asp-controller="Courses" asp-action="Index">
+        <a class="nav-link @Active("Instructor", "KhoaHoc")" asp-area="Instructor" asp-controller="KhoaHoc" asp-action="Index">
             <i class="bi bi-collection-play" aria-hidden="true"></i> Quản lý khóa học
         </a>
-        <a class="nav-link @Active("Instructor", "Questions")" asp-area="Instructor" asp-controller="Questions" asp-action="Index">
+        <a class="nav-link @Active("Instructor", "CauHoi")" asp-area="Instructor" asp-controller="CauHoi" asp-action="Index">
             <i class="bi bi-patch-question" aria-hidden="true"></i> Ngân hàng câu hỏi
         </a>
-        <a class="nav-link @Active("Instructor", "Quizzes")" asp-area="Instructor" asp-controller="Quizzes" asp-action="Index">
+        <a class="nav-link @Active("Instructor", "BaiKiemTra")" asp-area="Instructor" asp-controller="BaiKiemTra" asp-action="Index">
             <i class="bi bi-ui-checks-grid" aria-hidden="true"></i> Bài kiểm tra &amp; Thi
         </a>
-        <a class="nav-link @Active("Instructor", "Qna")" asp-area="Instructor" asp-controller="Qna" asp-action="Index">
+        <a class="nav-link @Active("Instructor", "HoiDap")" asp-area="Instructor" asp-controller="HoiDap" asp-action="Index">
             <i class="bi bi-chat-dots" aria-hidden="true"></i> Hộp thư hỏi đáp
         </a>
-        <a class="nav-link @Active("Student", "Profile")" asp-area="Student" asp-controller="Profile" asp-action="Index">
+        <a class="nav-link @Active("Student", "HoSo")" asp-area="Student" asp-controller="HoSo" asp-action="Index">
             <i class="bi bi-person-badge" aria-hidden="true"></i> Hồ sơ giảng viên
         </a>
     }
@@ -90,31 +90,31 @@
             </div>
         </div>
         <div class="text-uppercase fw-bold text-muted px-2 mb-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">Góc Học viên</div>
-        <a class="nav-link @Active("Student", "Dashboard")" asp-area="Student" asp-controller="Dashboard" asp-action="Index">
+        <a class="nav-link @Active("Student", "BangDieuKhien")" asp-area="Student" asp-controller="BangDieuKhien" asp-action="Index">
             <i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i> Khóa học của tôi
         </a>
-        <a class="nav-link @Active("Student", "Cart")" asp-area="Student" asp-controller="Cart" asp-action="Index">
+        <a class="nav-link @Active("Student", "GioHang")" asp-area="Student" asp-controller="GioHang" asp-action="Index">
             <i class="bi bi-cart3" aria-hidden="true"></i> Giỏ hàng &amp; Thanh toán
         </a>
-        <a class="nav-link @Active("Student", "Orders")" asp-area="Student" asp-controller="Orders" asp-action="Index">
+        <a class="nav-link @Active("Student", "DonHang")" asp-area="Student" asp-controller="DonHang" asp-action="Index">
             <i class="bi bi-receipt" aria-hidden="true"></i> Lịch sử đơn hàng
         </a>
-        <a class="nav-link @Active("Student", "Certificates")" asp-area="Student" asp-controller="Certificates" asp-action="Index">
+        <a class="nav-link @Active("Student", "ChungChi")" asp-area="Student" asp-controller="ChungChi" asp-action="Index">
             <i class="bi bi-patch-check" aria-hidden="true"></i> Chứng chỉ của tôi
         </a>
-        <a class="nav-link @Active("Student", "Profile")" asp-area="Student" asp-controller="Profile" asp-action="Index">
+        <a class="nav-link @Active("Student", "HoSo")" asp-area="Student" asp-controller="HoSo" asp-action="Index">
             <i class="bi bi-person-circle" aria-hidden="true"></i> Hồ sơ cá nhân
         </a>
-        @if (!User.IsInRole(AppRoles.Instructor) && !User.IsInRole(AppRoles.Admin))
+        @if (!User.IsInRole(VaiTroHeThong.Instructor) && !User.IsInRole(VaiTroHeThong.Admin))
         {
-            <a class="nav-link @Active("Student", "InstructorApplication")" asp-area="Student" asp-controller="InstructorApplication" asp-action="Index">
+            <a class="nav-link @Active("Student", "DangKyGiangVien")" asp-area="Student" asp-controller="DangKyGiangVien" asp-action="Index">
                 <i class="bi bi-award" aria-hidden="true"></i> Trở thành Giảng viên
             </a>
         }
     }
 
     <hr class="my-3 opacity-25" />
-    <a class="nav-link" asp-area="" asp-controller="Courses" asp-action="Index">
+    <a class="nav-link" asp-area="" asp-controller="KhoaHoc" asp-action="Index">
         <i class="bi bi-compass" aria-hidden="true"></i> Khám phá khóa học
     </a>
 </nav>

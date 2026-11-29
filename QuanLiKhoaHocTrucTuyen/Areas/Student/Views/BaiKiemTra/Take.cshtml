@@ -1,0 +1,413 @@
+@model QuanLiKhoaHocTrucTuyen.Areas.Student.ViewModels.LamBaiKiemTraViewModel
+@{
+    Layout = "~/Views/Shared/_ExamLayout.cshtml";
+    ViewData["Title"] = $"Phòng thi: {Model.Quiz.Title}";
+    var totalQuestions = Model.Questions.Count;
+}
+
+@section ExamTopBar {
+    <header class="hl-exam-topbar">
+        <div class="container-fluid px-3 px-lg-4 py-2" style="max-width: 1200px;">
+            <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
+                <!-- Left: Exam Identity -->
+                <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
+                          style="width: 38px; height: 38px; background: linear-gradient(135deg, #0f4c81, #f97316); color: #fff;">
+                        <i class="bi bi-shield-check fs-5" aria-hidden="true"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="d-flex align-items-center gap-2 small text-muted text-nowrap">
+                            <span class="badge @(Model.Quiz.IsFinalExam ? "bg-danger-subtle text-danger" : "badge-huit") fw-semibold">
+                                @(Model.Quiz.IsFinalExam ? "Thi cuối khóa" : "Kiểm tra")
+                            </span>
+                            <span class="d-none d-sm-inline">Lần #@Model.Attempt.AttemptNumber · Đạt từ @Model.Quiz.PassingScorePercent%</span>
+                        </div>
+                        <h1 class="h6 fw-bold mb-0 text-truncate text-dark" title="@Model.Quiz.Title">@Model.Quiz.Title</h1>
+                    </div>
+                </div>
+
+                <!-- Right: Progress, Timer, Exit & Submit -->
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <div class="d-none d-md-inline-flex align-items-center gap-1 px-3 py-1 rounded-3 bg-light border small text-nowrap">
+                        <i class="bi bi-check2-circle text-huit" aria-hidden="true"></i>
+                        <span>Đã làm <strong id="answeredCountTop">0</strong>/@totalQuestions</span>
+                    </div>
+
+                    <div id="timerBox" class="hl-exam-timer d-inline-flex align-items-center gap-1 text-nowrap" role="timer" aria-live="off">
+                        <i class="bi bi-alarm" aria-hidden="true"></i>
+                        <span id="countdownDisplay">--:--</span>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-sm btn-orange rounded-3 px-3 fw-semibold d-none d-lg-inline-flex align-items-center gap-1"
+                            style="min-height: 40px;"
+                            data-bs-toggle="modal"
+                            data-bs-target="#confirmSubmitModal">
+                        <i class="bi bi-send-check" aria-hidden="true"></i> Nộp bài
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary rounded-3 px-2 px-sm-3 d-inline-flex align-items-center gap-1"
+                            style="min-height: 40px;"
+                            data-bs-toggle="modal"
+                            data-bs-target="#confirmExitModal"
+                            title="Thoát phòng thi">
+                        <i class="bi bi-box-arrow-left" aria-hidden="true"></i>
+                        <span class="d-none d-sm-inline">Thoát</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="hl-exam-progress-track">
+            <div class="hl-exam-progress-fill" id="examProgressFill"></div>
+        </div>
+    </header>
+}
+
+<form id="quizForm" asp-action="Submit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="attemptId" value="@Model.Attempt.Id" />
+
+    <div class="row g-4 align-items-start">
+        <!-- Main Questions Column -->
+        <div class="col-12 col-lg-8">
+            <div class="vstack gap-3 gap-md-4">
+                @for (int i = 0; i < totalQuestions; i++)
+                {
+                    var q = Model.Questions[i];
+                    <article class="hl-exam-question-card p-3 p-md-4" id="questionCard_@(i + 1)" data-q-card="@q.Id">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge badge-huit px-2 py-1 fw-semibold">Câu @(i + 1) / @totalQuestions</span>
+                                <span class="small text-muted d-none" data-q-status="@q.Id">
+                                    <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>Đã chọn đáp án
+                                </span>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-sm btn-light border rounded-pill px-2 py-1 small text-muted text-nowrap flag-btn"
+                                    data-flag-qid="@q.Id"
+                                    title="Đánh dấu xem lại sau">
+                                <i class="bi bi-flag me-1" aria-hidden="true"></i><span>Xem lại</span>
+                            </button>
+                        </div>
+
+                        <h2 class="h6 fw-bold text-dark lh-base mb-3">@q.Content</h2>
+
+                        <div class="vstack gap-2">
+                            @foreach (var opt in new[] { ("A", q.OptionA), ("B", q.OptionB), ("C", q.OptionC), ("D", q.OptionD) })
+                            {
+                                <label class="hl-exam-option d-flex align-items-start gap-3 mb-0 quiz-option-label" data-question-id="@q.Id">
+                                    <input class="form-check-input mt-1 flex-shrink-0 quiz-radio-input"
+                                           type="radio"
+                                           name="answers[@q.Id]"
+                                           value="@opt.Item1"
+                                           data-question-id="@q.Id" />
+                                    <span class="small text-dark lh-base">
+                                        <strong class="me-1 text-huit">@opt.Item1.</strong> @opt.Item2
+                                    </span>
+                                </label>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mt-4 p-3 p-md-4 bg-white rounded-4 border">
+                <div class="small text-muted">
+                    <i class="bi bi-info-circle text-huit me-1" aria-hidden="true"></i>
+                    Kiểm tra kỹ các câu chưa trả lời hoặc đã đánh dấu trước khi nộp bài.
+                </div>
+                <button type="button"
+                        class="btn btn-orange px-4 fw-semibold d-inline-flex align-items-center justify-content-center text-nowrap"
+                        style="min-height: 46px;"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmSubmitModal">
+                    <i class="bi bi-send-check me-2" aria-hidden="true"></i> Nộp bài ngay
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Sticky Question Palette -->
+        <aside class="col-lg-4 d-none d-lg-block">
+            <div class="bg-white border rounded-4 p-4 shadow-sm position-sticky" style="top: 90px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-grid-3x3-gap text-huit me-1" aria-hidden="true"></i> Bảng câu hỏi</h2>
+                    <span class="badge bg-light text-dark border font-monospace">
+                        <span id="answeredCountSide">0</span>/@totalQuestions
+                    </span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    @for (int i = 0; i < totalQuestions; i++)
+                    {
+                        var q = Model.Questions[i];
+                        <a href="#questionCard_@(i + 1)" data-q-pill="@q.Id" class="hl-exam-pill">@(i + 1)</a>
+                    }
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 small text-muted pt-3 border-top mb-4">
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <span class="rounded-1 border bg-white d-inline-block" style="width: 14px; height: 14px;"></span> Chưa làm
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <span class="rounded-1 d-inline-block" style="width: 14px; height: 14px; background: #0f4c81;"></span> Đã làm
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: #f59e0b;"></span> Xem lại
+                    </span>
+                </div>
+
+                <button type="button"
+                        class="btn btn-orange w-100 fw-semibold d-inline-flex align-items-center justify-content-center"
+                        style="min-height: 46px;"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmSubmitModal">
+                    <i class="bi bi-send-check me-2" aria-hidden="true"></i> Nộp bài kiểm tra
+                </button>
+            </div>
+        </aside>
+    </div>
+</form>
+
+<!-- Mobile Fixed Bottom Exam Bar -->
+<div class="hl-exam-mobile-bar d-lg-none">
+    <div class="d-flex align-items-center justify-content-between gap-2">
+        <button type="button"
+                class="btn btn-light border rounded-3 d-inline-flex align-items-center gap-2 fw-semibold small"
+                style="min-height: 44px;"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#mobileExamPalette"
+                aria-controls="mobileExamPalette">
+            <i class="bi bi-grid-3x3-gap text-huit" aria-hidden="true"></i>
+            <span>Câu hỏi (<strong id="answeredCountMobile">0</strong>/@totalQuestions)</span>
+        </button>
+        <button type="button"
+                class="btn btn-orange rounded-3 px-4 fw-semibold flex-grow-1"
+                style="min-height: 44px;"
+                data-bs-toggle="modal"
+                data-bs-target="#confirmSubmitModal">
+            <i class="bi bi-send-check me-1" aria-hidden="true"></i> Nộp bài
+        </button>
+    </div>
+</div>
+
+<!-- Mobile Offcanvas Question Palette -->
+<div class="offcanvas offcanvas-bottom rounded-top-4" tabindex="-1" id="mobileExamPalette" aria-labelledby="mobileExamPaletteLabel" style="height: auto; max-height: 70vh;">
+    <div class="offcanvas-header border-bottom">
+        <h2 class="offcanvas-title h6 fw-bold mb-0" id="mobileExamPaletteLabel">
+            <i class="bi bi-grid-3x3-gap text-huit me-1" aria-hidden="true"></i> Danh sách câu hỏi (@totalQuestions câu)
+        </h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @for (int i = 0; i < totalQuestions; i++)
+            {
+                var q = Model.Questions[i];
+                <a href="#questionCard_@(i + 1)" data-q-pill="@q.Id" class="hl-exam-pill mobile-q-jump">@(i + 1)</a>
+            }
+        </div>
+        <div class="d-flex flex-wrap gap-3 small text-muted pt-2 border-top">
+            <span><strong class="text-huit">Xanh đậm:</strong> Đã làm</span>
+            <span><strong class="text-warning">Chấm vàng:</strong> Đánh dấu xem lại</span>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Submit Modal -->
+<div class="modal fade" id="confirmSubmitModal" tabindex="-1" aria-labelledby="confirmSubmitLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h5 fw-bold" id="confirmSubmitLabel">Xác nhận nộp bài?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body small text-muted">
+                <p id="submitSummaryText" class="mb-2">Bạn chắc chắn muốn nộp bài kiểm tra này?</p>
+                <p id="unansweredWarnText" class="text-danger fw-semibold mb-0 d-none"></p>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light border rounded-3" data-bs-dismiss="modal">Kiểm tra lại</button>
+                <button type="button" id="finalSubmitBtn" class="btn btn-orange rounded-3 px-4 fw-semibold">
+                    <i class="bi bi-send-check me-1" aria-hidden="true"></i> Xác nhận nộp bài
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Exit Modal -->
+<div class="modal fade" id="confirmExitModal" tabindex="-1" aria-labelledby="confirmExitLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h2 class="modal-title h5 fw-bold" id="confirmExitLabel">Thoát phòng thi?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body small text-muted">
+                Đồng hồ đếm ngược cho lượt làm bài này vẫn tiếp tục chạy cho đến khi hết giờ. Bạn có muốn quay lại trang thông tin bài kiểm tra?
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light border rounded-3" data-bs-dismiss="modal">Tiếp tục làm bài</button>
+                <a asp-action="Info" asp-route-id="@Model.Quiz.Id" id="confirmExitLink" class="btn btn-danger rounded-3 px-3">
+                    Thoát phòng thi
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const totalQuestions = @totalQuestions;
+            let remaining = @Model.RemainingSeconds;
+            const display = document.getElementById('countdownDisplay');
+            const timerBox = document.getElementById('timerBox');
+            const form = document.getElementById('quizForm');
+            const progressFill = document.getElementById('examProgressFill');
+            const countEls = [
+                document.getElementById('answeredCountTop'),
+                document.getElementById('answeredCountSide'),
+                document.getElementById('answeredCountMobile')
+            ];
+            let submitted = false;
+            const flaggedIds = new Set();
+
+            function getAnsweredIds() {
+                const set = new Set();
+                document.querySelectorAll('.quiz-radio-input:checked').forEach(inp => {
+                    set.add(inp.getAttribute('data-question-id'));
+                });
+                return set;
+            }
+
+            function syncUI() {
+                const answeredIds = getAnsweredIds();
+                const count = answeredIds.size;
+                countEls.forEach(el => { if (el) el.textContent = String(count); });
+
+                if (progressFill) {
+                    const pct = totalQuestions > 0 ? Math.round((count / totalQuestions) * 100) : 0;
+                    progressFill.style.width = pct + '%';
+                }
+
+                document.querySelectorAll('[data-q-pill]').forEach(pill => {
+                    const qid = pill.getAttribute('data-q-pill');
+                    pill.classList.toggle('is-answered', answeredIds.has(qid));
+                    pill.classList.toggle('is-flagged', flaggedIds.has(qid));
+                });
+
+                document.querySelectorAll('[data-q-status]').forEach(st => {
+                    const qid = st.getAttribute('data-q-status');
+                    st.classList.toggle('d-none', !answeredIds.has(qid));
+                });
+
+                document.querySelectorAll('.quiz-option-label').forEach(lbl => {
+                    const radio = lbl.querySelector('input[type="radio"]');
+                    lbl.classList.toggle('is-selected', !!(radio && radio.checked));
+                });
+            }
+
+            document.querySelectorAll('.quiz-radio-input').forEach(inp => {
+                inp.addEventListener('change', syncUI);
+            });
+
+            document.querySelectorAll('.flag-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const qid = btn.getAttribute('data-flag-qid');
+                    if (flaggedIds.has(qid)) {
+                        flaggedIds.delete(qid);
+                        btn.classList.remove('btn-warning', 'text-dark');
+                        btn.classList.add('btn-light', 'text-muted');
+                        btn.querySelector('i').className = 'bi bi-flag me-1';
+                    } else {
+                        flaggedIds.add(qid);
+                        btn.classList.remove('btn-light', 'text-muted');
+                        btn.classList.add('btn-warning', 'text-dark');
+                        btn.querySelector('i').className = 'bi bi-flag-fill me-1';
+                    }
+                    syncUI();
+                });
+            });
+
+            document.querySelectorAll('.mobile-q-jump').forEach(link => {
+                link.addEventListener('click', () => {
+                    const el = document.getElementById('mobileExamPalette');
+                    const oc = bootstrap.Offcanvas.getInstance(el);
+                    if (oc) oc.hide();
+                });
+            });
+
+            const submitModalEl = document.getElementById('confirmSubmitModal');
+            if (submitModalEl) {
+                submitModalEl.addEventListener('show.bs.modal', () => {
+                    const answered = getAnsweredIds().size;
+                    const unanswered = totalQuestions - answered;
+                    const summaryEl = document.getElementById('submitSummaryText');
+                    const warnEl = document.getElementById('unansweredWarnText');
+                    if (summaryEl) {
+                        summaryEl.textContent = `Bạn đã hoàn thành ${answered}/${totalQuestions} câu hỏi.`;
+                    }
+                    if (warnEl) {
+                        if (unanswered > 0) {
+                            warnEl.textContent = `Lưu ý: Còn ${unanswered} câu chưa chọn đáp án.`;
+                            warnEl.classList.remove('d-none');
+                        } else {
+                            warnEl.classList.add('d-none');
+                        }
+                    }
+                });
+            }
+
+            const finalSubmitBtn = document.getElementById('finalSubmitBtn');
+            if (finalSubmitBtn) {
+                finalSubmitBtn.addEventListener('click', () => {
+                    if (!submitted) {
+                        submitted = true;
+                        clearInterval(timer);
+                        form.submit();
+                    }
+                });
+            }
+
+            const exitLink = document.getElementById('confirmExitLink');
+            if (exitLink) {
+                exitLink.addEventListener('click', () => { submitted = true; });
+            }
+
+            window.addEventListener('beforeunload', (e) => {
+                if (!submitted) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
+            function renderTimer() {
+                const m = Math.floor(remaining / 60);
+                const s = remaining % 60;
+                display.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+                if (remaining <= 60 && timerBox) {
+                    timerBox.classList.add('is-urgent');
+                }
+            }
+
+            syncUI();
+            renderTimer();
+            const timer = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    remaining = 0;
+                    renderTimer();
+                    clearInterval(timer);
+                    if (!submitted) {
+                        submitted = true;
+                        form.submit();
+                    }
+                    return;
+                }
+                renderTimer();
+            }, 1000);
+        })();
+    </script>
+}

@@ -1,0 +1,73 @@
+@model QuanLiKhoaHocTrucTuyen.Areas.Instructor.ViewModels.NhapCauHoiViewModel
+@{
+    ViewData["Title"] = "Nhập câu hỏi từ Excel/CSV";
+    ViewData["AreaTitle"] = "Kênh Giảng viên";
+}
+
+<section class="hl-section pt-0">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+            <div class="hl-page-head d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" data-reveal="up">
+                <div>
+                    <div class="hl-eyebrow mb-1">HUIT Learning · Ngân hàng Câu hỏi</div>
+                    <h1 class="h3 fw-bold mb-1">Nhập hàng loạt câu hỏi (.xlsx / .csv)</h1>
+                    <p class="small text-muted mb-0">Khóa học: <strong class="text-huit">@Model.CourseTitle</strong></p>
+                </div>
+                <a asp-action="DownloadTemplate"
+                   class="btn btn-outline-orange rounded-3 px-3 d-inline-flex align-items-center flex-shrink-0" style="min-height: 44px;">
+                    <i class="bi bi-download me-2" aria-hidden="true"></i>Tải file Excel mẫu (.xlsx)
+                </a>
+            </div>
+
+            <div class="hl-form-surface" data-reveal="up">
+                <div class="hl-form-block">
+                    <div class="hl-form-block__head">
+                        <h2 class="hl-form-block__title">1. Cấu trúc bảng dữ liệu chuẩn</h2>
+                        <p class="hl-form-block__desc">Hàng đầu tiên trong file là tiêu đề cột theo đúng thứ tự dưới đây.</p>
+                    </div>
+                    <div class="p-3 bg-light border rounded-3 overflow-x-auto">
+                        <code class="text-nowrap small">Topic | Content | OptionA | OptionB | OptionC | OptionD | CorrectOption (A/B/C/D) | Explanation</code>
+                    </div>
+                </div>
+
+                @if (Model.RowErrors.Any())
+                {
+                    <div class="alert alert-danger border-0 rounded-4 p-4 mb-4">
+                        <div class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>Phát hiện lỗi theo từng dòng:</div>
+                        <ul class="small mb-0 vstack gap-1">
+                            @foreach (var err in Model.RowErrors)
+                            {
+                                <li>@err</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <form asp-action="Import" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="CourseId" type="hidden" />
+
+                    <div class="hl-form-block">
+                        <div class="hl-form-block__head">
+                            <h2 class="hl-form-block__title">2. Tải lên tệp câu hỏi</h2>
+                            <p class="hl-form-block__desc">Chọn tệp Excel (.xlsx) hoặc CSV (.csv) đã điền sẵn câu hỏi trắc nghiệm.</p>
+                        </div>
+
+                        <div class="hl-file-zone">
+                            <label asp-for="File" class="form-label">Chọn tệp .xlsx hoặc .csv</label>
+                            <input asp-for="File" type="file" accept=".xlsx,.csv" class="form-control" />
+                            <span asp-validation-for="File" class="text-danger small d-block mt-1"></span>
+                        </div>
+                    </div>
+
+                    <div class="hl-form-footer">
+                        <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-light border d-inline-flex align-items-center">Quay lại</a>
+                        <button type="submit" class="btn btn-orange fw-semibold d-inline-flex align-items-center">
+                            <i class="bi bi-upload me-2" aria-hidden="true"></i>Tải lên &amp; Nhập câu hỏi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

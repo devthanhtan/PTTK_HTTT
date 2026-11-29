@@ -1,0 +1,154 @@
+@model List<QuanLiKhoaHocTrucTuyen.Models.GioHangModel>
+@{
+    ViewData["Title"] = "Giỏ hàng của tôi";
+    ViewData["AreaTitle"] = "Góc Học viên";
+    var total = Model.Sum(c => c.Course.Price);
+}
+
+<section class="hl-section pt-0">
+    <div class="hl-page-head d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" data-reveal="up">
+        <div>
+            <span class="hl-eyebrow d-inline-block mb-1">HUIT Learning · Thanh toán</span>
+            <h1 class="h3 fw-bold mb-1">Giỏ hàng của tôi</h1>
+            <p class="text-muted small mb-0">Bạn đang có <strong>@Model.Count</strong> khóa học trong giỏ hàng HUIT Learning.</p>
+        </div>
+        <a asp-area="" asp-controller="KhoaHoc" asp-action="Index"
+           class="btn btn-outline-huit rounded-3 px-3 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="min-height: 44px;">
+            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Chọn thêm khóa học
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="hl-form-surface p-5 text-center" data-reveal="scale">
+            <div class="stat-icon mx-auto mb-3"><i class="bi bi-cart-x"></i></div>
+            <h2 class="h5 fw-bold mb-2">Giỏ hàng đang trống</h2>
+            <p class="text-muted small mb-4">Hãy chọn khóa học yêu thích từ danh mục HUIT Learning để bắt đầu thanh toán và mở khóa trọn đời.</p>
+            <a asp-area="" asp-controller="KhoaHoc" asp-action="Index" class="btn btn-orange rounded-3 px-4" style="min-height: 46px;">
+                <i class="bi bi-compass me-2" aria-hidden="true"></i>Tìm khóa học ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 g-xl-5 align-items-start">
+            <!-- Cart Items List -->
+            <div class="col-12 col-xl-8">
+                <div class="hl-form-surface" data-reveal="up">
+                    <div class="hl-form-block__head mb-3 pb-3 border-bottom d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="hl-form-block__title mb-0">Danh sách khóa học đã chọn (@Model.Count)</h2>
+                        </div>
+                    </div>
+
+                    <div class="vstack gap-4">
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            var item = Model[i];
+                            var thumbUrl = string.IsNullOrEmpty(item.Course.ThumbnailUrl) ? "/images/course-default.svg" : item.Course.ThumbnailUrl;
+                            var isLast = i == Model.Count - 1;
+                            <div class="row g-3 align-items-center @(isLast ? "" : "pb-4 border-bottom")">
+                                <div class="col-12 col-sm-auto">
+                                    <a asp-area="" asp-controller="KhoaHoc" asp-action="Details" asp-route-id="@item.CourseId" class="d-block">
+                                        <img src="@thumbUrl"
+                                             onerror="this.onerror=null;this.src='/images/course-default.svg';"
+                                             alt="@item.Course.Title"
+                                             class="rounded-3 border w-100"
+                                             style="max-width: 150px; aspect-ratio: 16/9; object-fit: cover;" />
+                                    </a>
+                                </div>
+                                <div class="col-12 col-sm min-w-0">
+                                    <span class="badge badge-huit mb-2">@item.Course.Category.Name</span>
+                                    <a asp-area="" asp-controller="KhoaHoc" asp-action="Details" asp-route-id="@item.CourseId"
+                                       class="d-block fw-bold text-dark text-decoration-none lh-sm mb-1">
+                                        @item.Course.Title
+                                    </a>
+                                    <div class="small text-muted">
+                                        <i class="bi bi-person-video3 me-1" aria-hidden="true"></i>GV: @item.Course.Instructor.FullName · @item.Course.Level
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-auto">
+                                    <div class="d-flex align-items-center justify-content-between justify-content-sm-end gap-3 pt-2 pt-sm-0">
+                                        <span class="fw-bold fs-6 text-orange text-nowrap font-mono">@item.Course.Price.ToString("N0") đ</span>
+                                        <form asp-action="Remove" method="post" class="m-0 flex-shrink-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="courseId" value="@item.CourseId" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3 d-inline-flex align-items-center justify-content-center"
+                                                    style="min-width: 42px; min-height: 42px;" title="Xóa khỏi giỏ hàng">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                                <span class="d-sm-none ms-1">Xóa</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Order Summary Card -->
+            <div class="col-12 col-xl-4">
+                <div class="hl-form-surface sticky-xl-top" style="top: 96px;" data-reveal="up">
+                    <span class="hl-eyebrow d-inline-block mb-1">Thanh toán an toàn</span>
+                    <h2 class="h5 fw-bold mb-3">Tóm tắt đơn hàng</h2>
+
+                    <div class="d-flex justify-content-between small text-muted mb-2">
+                        <span>Số lượng khóa học</span>
+                        <span class="fw-semibold text-dark">@Model.Count khóa</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-baseline border-top pt-3 mb-4">
+                        <span class="fw-semibold">Tổng thanh toán</span>
+                        <span class="fs-4 fw-bold text-orange text-nowrap font-mono">@total.ToString("N0") đ</span>
+                    </div>
+
+                    <form asp-action="Checkout" method="post" data-loading-form="true">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-4">
+                            <label class="form-label">Chọn phương thức thanh toán</label>
+                            <div class="vstack gap-2">
+                                <label class="hl-check-card mb-0">
+                                    <input type="radio" name="paymentMethod" value="VNPAY" checked class="form-check-input" />
+                                    <div>
+                                        <div class="fw-semibold small text-dark">
+                                            <i class="bi bi-qr-code-scan text-huit me-1" aria-hidden="true"></i>Cổng thanh toán VNPAY
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">Thanh toán qua VNPAY-QR hoặc thẻ ATM / tài khoản ngân hàng nội địa</div>
+                                    </div>
+                                </label>
+                                <label class="hl-check-card mb-0">
+                                    <input type="radio" name="paymentMethod" value="MOMO" class="form-check-input" />
+                                    <div>
+                                        <div class="fw-semibold small text-dark">
+                                            <i class="bi bi-wallet2 text-danger me-1" aria-hidden="true"></i>Ví điện tử MoMo
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">Thanh toán nhanh qua ví điện tử MoMo</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-orange rounded-3 w-100 fw-semibold d-inline-flex align-items-center justify-content-center" style="min-height: 48px;">
+                            <i class="bi bi-shield-check me-2" aria-hidden="true"></i>Tiến hành thanh toán
+                        </button>
+                    </form>
+
+                    <div class="mt-4 pt-3 border-top vstack gap-2 small text-muted">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-lightning-charge-fill text-orange flex-shrink-0 mt-1" aria-hidden="true"></i>
+                            <span>Kích hoạt khóa học ngay sau thanh toán</span>
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-infinity text-huit flex-shrink-0 mt-1" aria-hidden="true"></i>
+                            <span>Truy cập học trọn đời trên mọi thiết bị</span>
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-patch-check-fill text-success flex-shrink-0 mt-1" aria-hidden="true"></i>
+                            <span>Cấp chứng chỉ số QR từ HUIT Learning</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</section>

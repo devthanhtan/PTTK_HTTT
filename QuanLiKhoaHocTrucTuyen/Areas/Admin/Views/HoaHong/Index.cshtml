@@ -1,0 +1,181 @@
+@model List<QuanLiKhoaHocTrucTuyen.Models.CauHinhHoaHongModel>
+@{
+    ViewData["Title"] = "Cấu hình hoa hồng";
+    ViewData["AreaTitle"] = "Quản trị Admin";
+    var latest = ViewBag.Latest as QuanLiKhoaHocTrucTuyen.Models.CauHinhHoaHongModel;
+    var platformPct = latest?.PlatformRatePercent ?? 20m;
+    var instructorPct = 100m - platformPct;
+    var lastUpdatedLabel = latest != null ? latest.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy") : "Mặc định";
+}
+
+<section class="hl-section">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4" data-reveal="up">
+        <div>
+            <div class="hl-eyebrow mb-1">HUIT Learning · Chính sách Tài chính</div>
+            <h1 class="h3 fw-bold mb-1">Cấu hình tỷ lệ chiết khấu &amp; hoa hồng</h1>
+            <p class="text-muted small mb-0">Mỗi đơn hàng thanh toán thành công trên HUIT Learning sẽ ghi nhận tỷ lệ hoa hồng tại đúng thời điểm giao dịch</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge badge-orange d-inline-flex align-items-center px-3 py-2">
+                <i class="bi bi-percent me-2"></i> Sàn @platformPct.ToString("0.#")% · Giảng viên @instructorPct.ToString("0.#")%
+            </span>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4" data-stagger-group>
+        <div class="col" data-reveal="up">
+            <div class="hl-bento-card stat-card h-100 p-3 p-md-4" data-tilt-3d>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="small text-muted fw-semibold">Chiết khấu HUIT Learning</div>
+                        <div class="fs-3 fw-bold text-huit mt-1">@platformPct.ToString("0.#")%</div>
+                    </div>
+                    <div class="stat-icon flex-shrink-0"><i class="bi bi-building-check"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col" data-reveal="up" data-reveal-delay="80">
+            <div class="hl-bento-card stat-card h-100 p-3 p-md-4" data-tilt-3d>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="small text-muted fw-semibold">Tỷ lệ Giảng viên nhận</div>
+                        <div class="fs-3 fw-bold text-orange mt-1">@instructorPct.ToString("0.#")%</div>
+                    </div>
+                    <div class="stat-icon flex-shrink-0"><i class="bi bi-person-workspace"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col" data-reveal="up" data-reveal-delay="160">
+            <div class="hl-bento-card stat-card h-100 p-3 p-md-4" data-tilt-3d>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="small text-muted fw-semibold">Số lần điều chỉnh</div>
+                        <div class="fs-3 fw-bold text-dark mt-1" data-count-to="@Model.Count">@Model.Count</div>
+                    </div>
+                    <div class="stat-icon flex-shrink-0"><i class="bi bi-clock-history"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col" data-reveal="up" data-reveal-delay="240">
+            <div class="hl-bento-card stat-card h-100 p-3 p-md-4" data-tilt-3d>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <div class="small text-muted fw-semibold">Cập nhật gần nhất</div>
+                        <div class="fs-5 fw-bold text-dark mt-2 text-nowrap">@lastUpdatedLabel</div>
+                    </div>
+                    <div class="stat-icon flex-shrink-0"><i class="bi bi-calendar-check"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-5 col-xl-4" data-reveal="up">
+            <div class="hl-form-surface h-100">
+                <div class="hl-form-block__head">
+                    <div class="hl-eyebrow mb-2">Điều chỉnh chính sách</div>
+                    <h2 class="h5 fw-bold mb-1">Thiết lập tỷ lệ mới</h2>
+                    <p class="hl-form-block__desc">Thay đổi có hiệu lực ngay cho các đơn hàng mới phát sinh.</p>
+                </div>
+
+                <div class="glass-card p-3 p-md-4 mb-4">
+                    <div class="small text-muted mb-1">Tỷ lệ phân chia hiện hành:</div>
+                    <div class="fs-5 fw-bold text-dark mb-2">
+                        <span class="text-huit">HUIT Learning @platformPct.ToString("0.#")%</span>
+                        <span class="text-muted mx-1">·</span>
+                        <span class="text-orange">Giảng viên @instructorPct.ToString("0.#")%</span>
+                    </div>
+                    <div class="progress" style="height: 10px; border-radius: 999px;">
+                        <div class="progress-bar"
+                             style="width: @platformPct.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%; background-color: #1D4ED8;"
+                             title="HUIT Learning"></div>
+                        <div class="progress-bar"
+                             style="width: @instructorPct.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%; background-color: #F97316;"
+                             title="Giảng viên"></div>
+                    </div>
+                </div>
+
+                <form asp-action="Update" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="vstack gap-4">
+                        <div>
+                            <label class="form-label">Chiết khấu nền tảng mới (%)</label>
+                            <input type="number" name="platformRatePercent" step="0.5" min="0" max="90"
+                                   value="@platformPct" class="form-control" required />
+                            <div class="form-text">Phần còn lại (100% − chiết khấu) thuộc về Giảng viên.</div>
+                        </div>
+                        <div>
+                            <label class="form-label">Ghi chú thay đổi</label>
+                            <textarea name="note" rows="3" class="form-control" style="min-height: 96px;"
+                                      placeholder="Ví dụ: Điều chỉnh ưu đãi học kỳ mới cho đội ngũ giảng viên..."></textarea>
+                        </div>
+                        <div class="pt-2">
+                            <button type="submit" class="btn btn-orange rounded-3 w-100 fw-semibold d-inline-flex align-items-center justify-content-center" style="min-height: 48px;">
+                                <i class="bi bi-save me-2" aria-hidden="true"></i> Lưu cấu hình hoa hồng
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7 col-xl-8" data-reveal="up" data-reveal-delay="80">
+            <div class="hl-bento-card p-3 p-md-4 h-100">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <div class="hl-eyebrow mb-2">Nhật ký kiểm toán</div>
+                        <h2 class="h5 fw-bold mb-0">Lịch sử thay đổi cấu hình (@Model.Count)</h2>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover small mb-0">
+                        <thead>
+                            <tr>
+                                <th class="text-nowrap">Thời điểm</th>
+                                <th class="text-nowrap">Tỷ lệ phân chia</th>
+                                <th class="text-nowrap">Người cập nhật</th>
+                                <th style="min-width: 190px;">Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-5">
+                                        <i class="bi bi-journal-text fs-3 d-block mb-2 opacity-50"></i>
+                                        Chưa có lịch sử điều chỉnh hoa hồng.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    var localTime = item.UpdatedAt.ToLocalTime();
+                                    <tr>
+                                        <td class="text-nowrap">
+                                            <div class="fw-semibold text-dark">@localTime.ToString("dd/MM/yyyy")</div>
+                                            <div class="text-muted" style="font-size: 0.78rem;">@localTime.ToString("HH:mm")</div>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
+                                                <span class="badge badge-huit">Sàn @item.PlatformRatePercent.ToString("0.#")%</span>
+                                                <span class="badge badge-orange">GV @((100m - item.PlatformRatePercent).ToString("0.#"))%</span>
+                                            </div>
+                                        </td>
+                                        <td style="min-width: 130px;">
+                                            <span class="fw-medium text-dark">@(item.UpdatedByAdmin?.FullName ?? "Hệ thống")</span>
+                                        </td>
+                                        <td style="min-width: 190px; line-height: 1.55;">
+                                            @(string.IsNullOrWhiteSpace(item.Note) ? "-" : item.Note)
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

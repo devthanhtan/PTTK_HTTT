@@ -1,7 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using System.Text.Encodings.Web;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -9,28 +7,26 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using QuanLiKhoaHocTrucTuyen.Data;
 using QuanLiKhoaHocTrucTuyen.Models;
+using QuanLiKhoaHocTrucTuyen.Services.Interfaces;
 
 namespace QuanLiKhoaHocTrucTuyen.Areas.Identity.Pages.Account;
 
 public class RegisterModel : PageModel
 {
-    private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly UserManager<ApplicationUser> _userManager;
-    private readonly IUserStore<ApplicationUser> _userStore;
+    private readonly UserManager<NguoiDungModel> _userManager;
     private readonly IEmailSender _emailSender;
+    private readonly IMaOtpEmailService _otpService;
     private readonly ILogger<RegisterModel> _logger;
 
     public RegisterModel(
-        UserManager<ApplicationUser> userManager,
-        IUserStore<ApplicationUser> userStore,
-        SignInManager<ApplicationUser> signInManager,
+        UserManager<NguoiDungModel> userManager,
         IEmailSender emailSender,
+        IMaOtpEmailService otpService,
         ILogger<RegisterModel> logger)
     {
         _userManager = userManager;
-        _userStore = userStore;
-        _signInManager = signInManager;
         _emailSender = emailSender;
+        _otpService = otpService;
         _logger = logger;
     }
 
@@ -39,12 +35,13 @@ public class RegisterModel : PageModel
 
     public string? ReturnUrl { get; set; }
 
-    public IList<AuthenticationScheme> ExternalLogins { get; set; } = new List<AuthenticationScheme>();
+    [TempData]
+    public string? ErrorMessage { get; set; }
 
     public class InputModel
     {
         [Required(ErrorMessage = "Vui lòng nhập họ và tên.")]
-        [StringLength(120)]
+        [StringLength(120, ErrorMessage = "Họ và tên tối đa 120 ký tự.")]
         [Display(Name = "Họ và tên")]
         public string FullName { get; set; } = string.Empty;
 
@@ -59,66 +56,75 @@ public class RegisterModel : PageModel
         [Display(Name = "Mật khẩu")]
         public string Password { get; set; } = string.Empty;
 
+        [Required(ErrorMessage = "Vui lòng xác nhận mật khẩu.")]
         [DataType(DataType.Password)]
         [Display(Name = "Xác nhận mật khẩu")]
         [Compare("Password", ErrorMessage = "Mật khẩu xác nhận không khớp.")]
         public string ConfirmPassword { get; set; } = string.Empty;
     }
 
-    public async Task OnGetAsync(string? returnUrl = null)
+    public void OnGet(string? returnUrl = null)
     {
         ReturnUrl = returnUrl;
-        ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
     }
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
         returnUrl ??= Url.Content("~/");
-        ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        var existing = await _userManager.FindByEmailAsync(Input.Email);
+        var normalizedEmail = Input.Email.Trim();
+        var existing = await _userManager.FindByEmailAsync(normalizedEmail);
         if (existing != null)
         {
             ModelState.AddModelError("Input.Email", "Email này đã được đăng ký trước đó.");
             return Page();
         }
 
-        var user = new ApplicationUser
+        var user = new NguoiDungModel
         {
             FullName = Input.FullName.Trim(),
-            Email = Input.Email.Trim(),
-            UserName = Input.Email.Trim(),
+            Email = normalizedEmail,
+            UserName = normalizedEmail,
             CreatedAt = DateTime.UtcNow
         };
 
         var result = await _userManager.CreateAsync(user, Input.Password);
         if (result.Succeeded)
         {
-            await _userManager.AddToRoleAsync(user, AppRoles.Student);
+            await _userManager.AddToRoleAsync(user, VaiTroHeThong.Student);
             _logger.LogInformation("Người dùng mới đã đăng ký: {Email}", user.Email);
 
             var userId = await _userManager.GetUserIdAsync(user);
-            var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
             var callbackUrl = Url.Page(
                 "/Account/ConfirmEmail",
                 pageHandler: null,
-                values: new { area = "Identity", userId, code, returnUrl },
+                values: new { area = "Identity", userId, code = encodedToken, returnUrl },
                 protocol: Request.Scheme);
 
-            await _emailSender.SendEmailAsync(
-                Input.Email,
-                "[HUIT Learning] Xác thực địa chỉ email tài khoản",
-                $"<p>Xin chào <strong>{System.Net.WebUtility.HtmlEncode(user.FullName)}</strong>,</p>" +
-                $"<p>Cảm ơn bạn đã đăng ký tài khoản tại HUIT Learning. Vui lòng nhấn vào liên kết sau để kích hoạt tài khoản:</p>" +
-                $"<p><a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>Xác thực tài khoản ngay</a></p>");
+            var otp = _otpService.GenerateOtp(normalizedEmail, enforceCooldown: false);
+            var htmlBody = _otpService.BuildActivationEmailHtml(user.FullName, otp.Code, callbackUrl, otp.ExpiresInMinutes);
 
-            return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl });
+            try
+            {
+                await _emailSender.SendEmailAsync(
+                    normalizedEmail,
+                    $"[HUIT Learning] Mã xác thực tài khoản của bạn: {otp.Code}",
+                    htmlBody);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Không thể gửi email OTP tới {Email}. Vui lòng kiểm tra cấu hình SMTP.", normalizedEmail);
+                TempData["ErrorMessage"] = "Tài khoản đã được tạo nhưng gửi email OTP thất bại. Vui lòng kiểm tra cấu hình Gmail SMTP và thử gửi lại mã.";
+            }
+
+            return RedirectToPage("RegisterConfirmation", new { email = normalizedEmail, returnUrl });
         }
 
         foreach (var error in result.Errors)

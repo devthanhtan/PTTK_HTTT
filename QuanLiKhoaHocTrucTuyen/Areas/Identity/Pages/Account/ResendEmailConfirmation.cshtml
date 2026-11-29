@@ -1,40 +1,37 @@
 @page
 @model QuanLiKhoaHocTrucTuyen.Areas.Identity.Pages.Account.ResendEmailConfirmationModel
 @{
-    ViewData["Title"] = "Gửi lại email xác thực - HUIT Learning";
+    ViewData["Title"] = "Gửi lại mã xác thực - HUIT Learning";
 }
 
-<section class="hl-section py-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-sm-10 col-md-8 col-lg-5">
-            <div class="hl-bento-card app-card p-4 p-md-5 shadow-sm" data-reveal="up">
-                <div class="text-center mb-4">
-                    <div class="stat-icon mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;">
-                        <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
-                    </div>
-                    <span class="hl-eyebrow text-orange">Kích hoạt tài khoản</span>
-                    <h1 class="h4 fw-bold mt-1 mb-1">Gửi lại email xác thực</h1>
-                    <p class="small text-muted mb-0">Nhận lại liên kết kích hoạt tài khoản HUIT Learning</p>
+<section class="py-4 py-md-5">
+    <div class="mx-auto" style="max-width: 460px;">
+        <div class="hl-form-surface" data-reveal="up">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                     style="width: 54px; height: 54px; background: var(--hl-surface-tint); color: var(--hl-brand);">
+                    <i class="bi bi-envelope-paper fs-4" aria-hidden="true"></i>
                 </div>
-
-                <form method="post">
-                    <div asp-validation-summary="All" class="text-danger small mb-2"></div>
-                    <div class="mb-3">
-                        <label asp-for="Input.Email" class="form-label fw-semibold small">Email đã đăng ký</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope" aria-hidden="true"></i></span>
-                            <input asp-for="Input.Email" class="form-control" placeholder="ten@email.com" />
-                        </div>
-                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                    </div>
-                    <button type="submit" class="btn btn-orange rounded-pill w-100 py-2 fw-semibold mb-3">
-                        <i class="bi bi-send-check me-1" aria-hidden="true"></i> Gửi lại liên kết kích hoạt
-                    </button>
-                    <div class="text-center small">
-                        <a asp-page="./Login" class="text-muted text-decoration-none"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại đăng nhập</a>
-                    </div>
-                </form>
+                <h1 class="h4 fw-bold mb-1">Gửi lại mã xác thực OTP</h1>
+                <p class="small text-muted mb-0">Nhận lại mã 6 chữ số để kích hoạt tài khoản HUIT Learning.</p>
             </div>
+
+            <form method="post" novalidate>
+                <div asp-validation-summary="All" class="alert alert-danger small rounded-3 py-2 mb-3" role="alert"></div>
+                <div class="mb-4">
+                    <label asp-for="Input.Email" class="form-label">Email đã đăng ký</label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="ten@gmail.com" />
+                    <span asp-validation-for="Input.Email" class="text-danger small d-block mt-1"></span>
+                </div>
+                <button type="submit" class="btn btn-orange rounded-3 w-100 py-2 fw-semibold mb-3" style="min-height: 46px;">
+                    Gửi mã xác thực OTP
+                </button>
+                <div class="text-center pt-2 border-top small">
+                    <a asp-page="./Login" class="text-muted text-decoration-none">
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại đăng nhập
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 </section>

@@ -1,0 +1,220 @@
+@model List<QuanLiKhoaHocTrucTuyen.Models.CauHoiModel>
+@using QuanLiKhoaHocTrucTuyen.Areas.Instructor.ViewModels
+@{
+    ViewData["Title"] = "Ngân hàng câu hỏi";
+    ViewData["AreaTitle"] = "Kênh Giảng viên";
+    var courseItems = ViewBag.CourseItems as List<ChonKhoaHocGiangVienItem> ?? new List<ChonKhoaHocGiangVienItem>();
+    var selectedCourse = ViewBag.SelectedCourse as ChonKhoaHocGiangVienItem;
+    var selectedCourseId = (int)(ViewBag.SelectedCourseId ?? 0);
+}
+
+<section class="hl-section pt-0">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4" data-reveal="up">
+        <div>
+            <div class="hl-eyebrow mb-2">
+                <i class="bi bi-patch-question me-1"></i> HUIT Learning · Ngân hàng Đề thi
+            </div>
+            <h1 class="h3 fw-bold mb-1">Ngân hàng câu hỏi trắc nghiệm</h1>
+            <p class="text-muted small mb-0">Chọn khóa học bên trái để quản lý, thêm thủ công hoặc nhập hàng loạt từ Excel / CSV</p>
+        </div>
+        @if (selectedCourseId > 0)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-action="Import" asp-route-courseId="@selectedCourseId"
+                   class="btn btn-outline-huit d-inline-flex align-items-center px-3"
+                   style="min-height: 44px;">
+                    <i class="bi bi-file-earmark-excel me-2"></i> Nhập Excel / CSV
+                </a>
+                <a asp-action="Create" asp-route-courseId="@selectedCourseId"
+                   class="btn btn-orange d-inline-flex align-items-center px-3"
+                   style="min-height: 44px;">
+                    <i class="bi bi-plus-lg me-2"></i> Thêm câu hỏi
+                </a>
+            </div>
+        }
+    </div>
+
+    @if (!courseItems.Any())
+    {
+        <div class="hl-bento-card p-5 text-center" data-reveal="up">
+            <div class="stat-icon mx-auto mb-3"><i class="bi bi-collection-play"></i></div>
+            <h2 class="h5 fw-bold mb-2">Bạn chưa có khóa học nào</h2>
+            <p class="text-muted small mb-4">Hãy tạo khóa học trước để bắt đầu xây dựng ngân hàng câu hỏi trắc nghiệm.</p>
+            <a asp-area="Instructor" asp-controller="KhoaHoc" asp-action="Create" class="btn btn-orange px-4" style="min-height: 44px;">
+                <i class="bi bi-plus-lg me-1"></i> Tạo khóa học mới
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="hl-master-detail">
+            <!-- Master Column: Course Rail -->
+            <aside class="hl-course-rail" aria-label="Danh sách khóa học">
+                <div class="hl-course-rail__head">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="fw-bold small text-dark">Khóa học của tôi</span>
+                        <span class="badge badge-huit">@courseItems.Count khóa</span>
+                    </div>
+                    <div class="hl-course-rail__search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" id="courseRailSearch" placeholder="Tìm nhanh khóa học..." autocomplete="off" />
+                    </div>
+                </div>
+
+                <div class="hl-course-rail__list" id="courseRailList">
+                    @foreach (var c in courseItems)
+                    {
+                        var isSelected = c.Id == selectedCourseId;
+                        var thumb = string.IsNullOrEmpty(c.ThumbnailUrl) ? "/images/course-default.svg" : c.ThumbnailUrl;
+                        <a asp-action="Index" asp-route-courseId="@c.Id"
+                           class="hl-course-rail-item @(isSelected ? "is-active" : "")"
+                           data-course-title="@c.Title.ToLowerInvariant()">
+                            <img src="@thumb"
+                                 onerror="this.onerror=null;this.src='/images/course-default.svg';"
+                                 alt="@c.Title"
+                                 class="hl-course-rail-item__thumb" />
+                            <div class="min-w-0 flex-grow-1">
+                                <div class="hl-course-rail-item__title hl-line-clamp-2">@c.Title</div>
+                                <div class="hl-course-rail-item__meta">
+                                    <span class="hl-rail-count @(c.ItemCount > 0 ? "hl-rail-count--has-items" : "")">
+                                        @c.ItemCount câu
+                                    </span>
+                                    @if (c.Status == TrangThaiKhoaHocEnum.Draft)
+                                    {
+                                        <span class="text-muted">· Bản nháp</span>
+                                    }
+                                    else if (c.Status == TrangThaiKhoaHocEnum.PendingReview)
+                                    {
+                                        <span class="text-warning-emphasis">· Chờ duyệt</span>
+                                    }
+                                </div>
+                            </div>
+                        </a>
+                    }
+                    <div id="courseRailEmpty" class="text-center text-muted small py-4 d-none">
+                        Không tìm thấy khóa học phù hợp.
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Detail Column: Question Bank Table -->
+            <div class="hl-bento-card p-3 p-md-4 min-w-0" data-reveal="up">
+                @if (selectedCourse != null)
+                {
+                    var selectedThumb = string.IsNullOrEmpty(selectedCourse.ThumbnailUrl) ? "/images/course-default.svg" : selectedCourse.ThumbnailUrl;
+                    <div class="hl-detail-context">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <img src="@selectedThumb"
+                                 onerror="this.onerror=null;this.src='/images/course-default.svg';"
+                                 alt="@selectedCourse.Title"
+                                 class="rounded-3 border flex-shrink-0 d-none d-sm-block"
+                                 style="width: 80px; aspect-ratio: 16 / 9; object-fit: cover;" />
+                            <div class="min-w-0">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge badge-huit">@selectedCourse.CategoryName</span>
+                                    <span class="badge badge-orange">@Model.Count câu hỏi</span>
+                                </div>
+                                <h2 class="h6 fw-bold mb-0 text-dark">@selectedCourse.Title</h2>
+                            </div>
+                        </div>
+                        <a asp-area="Instructor" asp-controller="BaiKiemTra" asp-action="Index" asp-route-courseId="@selectedCourse.Id"
+                           class="btn btn-outline-huit hl-table-btn flex-shrink-0">
+                            <i class="bi bi-ui-checks-grid"></i> Bài kiểm tra của khóa
+                        </a>
+                    </div>
+                }
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-patch-question fs-1 text-orange d-block mb-2"></i>
+                        <div class="fw-semibold text-dark mb-1">Chưa có câu hỏi nào trong khóa học này</div>
+                        <div class="small mb-4">Bắt đầu thêm câu hỏi thủ công hoặc nhập hàng loạt từ file Excel / CSV.</div>
+                        @if (selectedCourseId > 0)
+                        {
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <a asp-action="Create" asp-route-courseId="@selectedCourseId" class="btn btn-orange px-3" style="min-height: 42px;">
+                                    <i class="bi bi-plus-lg me-1"></i> Thêm câu hỏi đầu tiên
+                                </a>
+                                <a asp-action="Import" asp-route-courseId="@selectedCourseId" class="btn btn-outline-huit px-3" style="min-height: 42px;">
+                                    <i class="bi bi-file-earmark-excel me-1"></i> Nhập Excel / CSV
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-nowrap">Chủ đề</th>
+                                    <th>Câu hỏi &amp; Đáp án</th>
+                                    <th class="text-nowrap">Đúng</th>
+                                    <th class="text-end text-nowrap">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var q in Model)
+                                {
+                                    <tr>
+                                        <td class="text-nowrap"><span class="badge badge-huit">@(q.Topic ?? "Chung")</span></td>
+                                        <td style="min-width: 260px;">
+                                            <div class="fw-semibold mb-1 text-dark">@q.Content</div>
+                                            <div class="small text-muted" style="line-height: 1.5;">
+                                                A: @q.OptionA · B: @q.OptionB · C: @q.OptionC · D: @q.OptionD
+                                            </div>
+                                        </td>
+                                        <td class="text-nowrap"><span class="badge bg-success fs-6">@q.CorrectOption</span></td>
+                                        <td class="text-end text-nowrap">
+                                            <div class="hl-table-actions">
+                                                <a asp-action="Edit" asp-route-id="@q.Id"
+                                                   class="btn btn-outline-orange hl-table-btn hl-table-btn--icon"
+                                                   title="Chỉnh sửa câu hỏi">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form asp-action="Delete" method="post" class="d-inline m-0" onsubmit="return confirm('Xóa câu hỏi này?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@q.Id" />
+                                                    <button type="submit"
+                                                            class="btn btn-outline-danger hl-table-btn hl-table-btn--icon"
+                                                            title="Xóa câu hỏi">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const input = document.getElementById('courseRailSearch');
+            const items = Array.from(document.querySelectorAll('#courseRailList .hl-course-rail-item'));
+            const emptyEl = document.getElementById('courseRailEmpty');
+            if (!input || !items.length) return;
+
+            input.addEventListener('input', () => {
+                const term = input.value.trim().toLowerCase();
+                let visible = 0;
+                items.forEach(item => {
+                    const title = item.getAttribute('data-course-title') || '';
+                    const match = !term || title.includes(term);
+                    item.classList.toggle('d-none', !match);
+                    if (match) visible++;
+                });
+                if (emptyEl) emptyEl.classList.toggle('d-none', visible > 0);
+            });
+        })();
+    </script>
+}

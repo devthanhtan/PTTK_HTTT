@@ -1,0 +1,168 @@
+@model QuanLiKhoaHocTrucTuyen.Areas.Student.ViewModels.HoSoCaNhanViewModel
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    ViewData["AreaTitle"] = "Hồ sơ cá nhân";
+}
+
+<section class="hl-section pt-0">
+    <div class="hl-page-head d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" data-reveal="up">
+        <div>
+            <span class="hl-eyebrow d-inline-block mb-1">HUIT Learning · Tài khoản</span>
+            <h1 class="h3 fw-bold mb-1">Hồ sơ cá nhân</h1>
+            <p class="text-muted small mb-0">Thông tin này được dùng để hiển thị trên chứng chỉ điện tử và trang hồ sơ học tập của bạn.</p>
+        </div>
+        <a asp-area="Student" asp-controller="BangDieuKhien" asp-action="Index"
+           class="btn btn-outline-huit rounded-3 d-inline-flex align-items-center justify-content-center text-nowrap" style="min-height: 44px;">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Về khóa học của tôi
+        </a>
+    </div>
+
+    <div class="row g-4 g-xl-5 align-items-start">
+        <!-- Main Airy Editorial Form -->
+        <div class="col-12 col-xl-8" data-reveal="up">
+            <div class="hl-form-surface">
+                <form asp-action="Index" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3 mb-4"></div>
+
+                    <!-- Section 1: Identity -->
+                    <div class="hl-form-block">
+                        <div class="hl-form-block-head">
+                            <h2 class="hl-form-block-title">1. Thông tin định danh</h2>
+                            <p class="hl-form-block-desc">Họ tên chính xác sẽ được in trực tiếp lên chứng chỉ hoàn thành khóa học.</p>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12 col-md-6">
+                                <label asp-for="FullName" class="form-label"></label>
+                                <input asp-for="FullName" class="form-control" placeholder="Nguyễn Văn A" />
+                                <span asp-validation-for="FullName" class="text-danger small d-block mt-1"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="PhoneNumber" class="form-label"></label>
+                                <input asp-for="PhoneNumber" class="form-control" placeholder="090xxxxxxx" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger small d-block mt-1"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" readonly />
+                                <div class="form-text">Email đăng nhập đã xác thực — không thể tự thay đổi để đảm bảo định danh chứng chỉ.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Academic / Professional Bio -->
+                    <div class="hl-form-block">
+                        <div class="hl-form-block-head">
+                            <h2 class="hl-form-block-title">2. Chức danh &amp; Giới thiệu</h2>
+                            <p class="hl-form-block-desc">Hiển thị rộng rãi trên hồ sơ cá nhân và trang khóa học nếu bạn là Giảng viên.</p>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label asp-for="Headline" class="form-label"></label>
+                                <input asp-for="Headline" class="form-control" placeholder="Ví dụ: Sinh viên Công nghệ thông tin · Đam mê Fullstack Web" />
+                                <span asp-validation-for="Headline" class="text-danger small d-block mt-1"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Bio" class="form-label"></label>
+                                <textarea asp-for="Bio" rows="5" class="form-control" placeholder="Chia sẻ mục tiêu học tập, lĩnh vực quan tâm hoặc kinh nghiệm thực tế của bạn..."></textarea>
+                                <span asp-validation-for="Bio" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Avatar Upload -->
+                    <div class="hl-form-block">
+                        <div class="hl-form-block-head">
+                            <h2 class="hl-form-block-title">3. Ảnh đại diện</h2>
+                            <p class="hl-form-block-desc">Hỗ trợ ảnh vuông sắc nét định dạng JPG, PNG hoặc WebP.</p>
+                        </div>
+
+                        <div class="hl-file-zone d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                            <div class="flex-shrink-0">
+                                @if (!string.IsNullOrEmpty(Model.CurrentAvatarUrl))
+                                {
+                                    <img id="profileAvatarPreview" src="@Model.CurrentAvatarUrl" alt="@Model.FullName"
+                                         class="rounded-circle object-fit-cover border shadow-sm" style="width: 68px; height: 68px;" />
+                                }
+                                else
+                                {
+                                    <div id="profileAvatarInitial" class="avatar-circle fs-4 shadow-sm" style="width: 68px; height: 68px;">
+                                        @(string.IsNullOrWhiteSpace(Model.FullName) ? "U" : Model.FullName[0].ToString().ToUpper())
+                                    </div>
+                                    <img id="profileAvatarPreview" src="" alt="@Model.FullName"
+                                         class="rounded-circle object-fit-cover border shadow-sm d-none" style="width: 68px; height: 68px;" />
+                                }
+                            </div>
+                            <div class="flex-grow-1 min-w-0">
+                                <label asp-for="AvatarFile" class="form-label mb-2">Chọn ảnh đại diện mới</label>
+                                <input asp-for="AvatarFile" id="avatarFileInput" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                                <span asp-validation-for="AvatarFile" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hl-form-footer">
+                        <span class="small text-muted">
+                            <i class="bi bi-shield-check text-huit me-1" aria-hidden="true"></i>Dữ liệu được cập nhật tức thì trên toàn hệ thống.
+                        </span>
+                        <button type="submit" class="btn btn-orange fw-semibold d-inline-flex align-items-center justify-content-center">
+                            <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Live Profile Preview Card -->
+        <div class="col-12 col-xl-4" data-reveal="up">
+            <div class="hl-form-surface text-center sticky-xl-top" style="top: 92px;">
+                <div class="small text-uppercase fw-semibold text-muted mb-3" style="letter-spacing: 0.06em;">Xem trước thẻ học viên</div>
+                @if (!string.IsNullOrEmpty(Model.CurrentAvatarUrl))
+                {
+                    <img id="cardAvatarPreview" src="@Model.CurrentAvatarUrl"
+                         alt="@Model.FullName"
+                         class="rounded-circle object-fit-cover mb-3 border border-3 border-light shadow-sm"
+                         style="width: 108px; height: 108px;" />
+                }
+                else
+                {
+                    <div id="cardAvatarInitial" class="avatar-circle mx-auto mb-3 fs-2 shadow-sm" style="width: 108px; height: 108px;">
+                        @(string.IsNullOrWhiteSpace(Model.FullName) ? "U" : Model.FullName[0].ToString().ToUpper())
+                    </div>
+                    <img id="cardAvatarPreview" src="" alt="@Model.FullName"
+                         class="rounded-circle object-fit-cover mb-3 border border-3 border-light shadow-sm d-none"
+                         style="width: 108px; height: 108px;" />
+                }
+                <div class="mb-2"><span class="badge badge-huit rounded-pill px-3 py-1">HUIT Learning ID</span></div>
+                <h2 class="h5 fw-bold mb-1">@Model.FullName</h2>
+                <p class="small text-orange fw-semibold mb-3">@(string.IsNullOrWhiteSpace(Model.Headline) ? "Học viên HUIT Learning" : Model.Headline)</p>
+                <p class="small text-muted mb-0 lh-base text-start bg-light rounded-3 p-3">
+                    @(string.IsNullOrWhiteSpace(Model.Bio) ? "Chưa có tiểu sử giới thiệu." : Model.Bio)
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('avatarFileInput')?.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            ['profileAvatarPreview', 'cardAvatarPreview'].forEach(id => {
+                const img = document.getElementById(id);
+                if (img) {
+                    img.src = url;
+                    img.classList.remove('d-none');
+                }
+            });
+            ['profileAvatarInitial', 'cardAvatarInitial'].forEach(id => {
+                document.getElementById(id)?.classList.add('d-none');
+            });
+        });
+    </script>
+}

@@ -11,9 +11,9 @@ namespace QuanLiKhoaHocTrucTuyen.Areas.Identity.Pages.Account;
 [AllowAnonymous]
 public class ConfirmEmailModel : PageModel
 {
-    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly UserManager<NguoiDungModel> _userManager;
 
-    public ConfirmEmailModel(UserManager<ApplicationUser> userManager)
+    public ConfirmEmailModel(UserManager<NguoiDungModel> userManager)
     {
         _userManager = userManager;
     }

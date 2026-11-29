@@ -44,7 +44,7 @@
                         aria-label="Mở menu điều hướng">
                     <i class="bi bi-list fs-4" aria-hidden="true"></i>
                 </button>
-                <a class="navbar-brand brand-mark mb-0 me-0" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand brand-mark mb-0 me-0" asp-area="" asp-controller="TrangChu" asp-action="Index">
                     <span class="brand-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
                     <span>HUIT <span class="text-orange">Learning</span></span>
                 </a>
@@ -55,7 +55,7 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
-                <a class="btn btn-sm btn-outline-huit d-none d-md-inline-flex align-items-center gap-1 rounded-pill px-3" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="btn btn-sm btn-outline-huit d-none d-md-inline-flex align-items-center gap-1 rounded-pill px-3" asp-area="" asp-controller="TrangChu" asp-action="Index">
                     <i class="bi bi-globe2" aria-hidden="true"></i> Trang công khai
                 </a>
                 <partial name="_LoginPartial" />
@@ -83,7 +83,7 @@
                     <partial name="_DashboardSidebarPartial" />
                 </div>
                 <div class="pt-3 mt-3 border-top">
-                    <a class="btn btn-outline-huit btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2 rounded-pill py-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <a class="btn btn-outline-huit btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2 rounded-pill py-2" asp-area="" asp-controller="TrangChu" asp-action="Index">
                         <i class="bi bi-globe2" aria-hidden="true"></i> Về trang chủ HUIT Learning
                     </a>
                 </div>
@@ -94,7 +94,7 @@
             <nav class="dashboard-breadcrumb-bar" aria-label="Vị trí trang">
                 <ol class="breadcrumb mb-0 small">
                     <li class="breadcrumb-item">
-                        <a asp-area="" asp-controller="Home" asp-action="Index" class="text-muted">HUIT Learning</a>
+                        <a asp-area="" asp-controller="TrangChu" asp-action="Index" class="text-muted">HUIT Learning</a>
                     </li>
                     <li class="breadcrumb-item text-muted">@areaTitle</li>
                     @if (!string.IsNullOrWhiteSpace(rawTitle))

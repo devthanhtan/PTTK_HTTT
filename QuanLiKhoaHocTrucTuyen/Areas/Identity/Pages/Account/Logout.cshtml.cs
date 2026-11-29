@@ -7,9 +7,9 @@ namespace QuanLiKhoaHocTrucTuyen.Areas.Identity.Pages.Account;
 
 public class LogoutModel : PageModel
 {
-    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly SignInManager<NguoiDungModel> _signInManager;
 
-    public LogoutModel(SignInManager<ApplicationUser> signInManager)
+    public LogoutModel(SignInManager<NguoiDungModel> signInManager)
     {
         _signInManager = signInManager;
     }

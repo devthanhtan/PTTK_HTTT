@@ -1,0 +1,113 @@
+@model QuanLiKhoaHocTrucTuyen.Areas.Instructor.ViewModels.BieuMauCauHoiViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa câu hỏi";
+    ViewData["AreaTitle"] = "Kênh Giảng viên";
+}
+
+<section class="hl-section pt-0">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+            <div class="hl-page-head d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" data-reveal="up">
+                <div>
+                    <div class="hl-eyebrow mb-1">HUIT Learning · Ngân hàng Câu hỏi</div>
+                    <h1 class="h3 fw-bold mb-1">Chỉnh sửa câu hỏi</h1>
+                    <p class="small text-muted mb-0">Khóa học: <strong class="text-huit">@ViewBag.CourseTitle</strong></p>
+                </div>
+                <a asp-action="Index" asp-route-courseId="@Model.CourseId"
+                   class="btn btn-outline-huit rounded-3 px-3 d-inline-flex align-items-center flex-shrink-0" style="min-height: 44px;">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Quay lại
+                </a>
+            </div>
+
+            <div class="hl-form-surface" data-reveal="up">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="Id" type="hidden" />
+                    <input asp-for="CourseId" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small rounded-3 py-2 mb-4" role="alert"></div>
+
+                    <div class="hl-form-block">
+                        <div class="hl-form-block__head">
+                            <h2 class="hl-form-block__title">1. Nội dung câu hỏi</h2>
+                            <p class="hl-form-block__desc">Cập nhật chủ đề và nội dung câu hỏi trắc nghiệm.</p>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label asp-for="Topic" class="form-label">Chủ đề / Chương</label>
+                                <input asp-for="Topic" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Content" class="form-label">Nội dung câu hỏi</label>
+                                <textarea asp-for="Content" rows="4" class="form-control"></textarea>
+                                <span asp-validation-for="Content" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hl-form-block">
+                        <div class="hl-form-block__head">
+                            <h2 class="hl-form-block__title">2. Bốn phương án trả lời (A – D)</h2>
+                            <p class="hl-form-block__desc">Chỉnh sửa nội dung các lựa chọn hiển thị cho học viên.</p>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12 col-md-6">
+                                <label asp-for="OptionA" class="form-label">Phương án A</label>
+                                <input asp-for="OptionA" class="form-control" />
+                                <span asp-validation-for="OptionA" class="text-danger small d-block mt-1"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="OptionB" class="form-label">Phương án B</label>
+                                <input asp-for="OptionB" class="form-control" />
+                                <span asp-validation-for="OptionB" class="text-danger small d-block mt-1"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="OptionC" class="form-label">Phương án C</label>
+                                <input asp-for="OptionC" class="form-control" />
+                                <span asp-validation-for="OptionC" class="text-danger small d-block mt-1"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="OptionD" class="form-label">Phương án D</label>
+                                <input asp-for="OptionD" class="form-control" />
+                                <span asp-validation-for="OptionD" class="text-danger small d-block mt-1"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hl-form-block">
+                        <div class="hl-form-block__head">
+                            <h2 class="hl-form-block__title">3. Đáp án đúng &amp; Lời giải</h2>
+                            <p class="hl-form-block__desc">Lời giải sẽ giúp học viên hiểu rõ bản chất kiến thức khi xem lại bài thi.</p>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12 col-md-4">
+                                <label asp-for="CorrectOption" class="form-label">Đáp án đúng</label>
+                                <select asp-for="CorrectOption" class="form-select">
+                                    <option value="A">Đáp án A</option>
+                                    <option value="B">Đáp án B</option>
+                                    <option value="C">Đáp án C</option>
+                                    <option value="D">Đáp án D</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label asp-for="Explanation" class="form-label">Giải thích đáp án (tùy chọn)</label>
+                                <input asp-for="Explanation" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hl-form-footer">
+                        <a asp-action="Index" asp-route-courseId="@Model.CourseId" class="btn btn-light border d-inline-flex align-items-center">Quay lại</a>
+                        <button type="submit" class="btn btn-orange fw-semibold d-inline-flex align-items-center">
+                            <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,8 +1,8 @@
-@model QuanLiKhoaHocTrucTuyen.ViewModels.CourseCardViewModel
+@model QuanLiKhoaHocTrucTuyen.ViewModels.TheKhoaHocViewModel
 <div class="col" data-reveal="up">
     <article class="card app-card app-card-hover hl-course-card h-100" data-tilt-3d>
         <div class="course-card-media">
-            <a asp-area="" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none d-block" tabindex="-1" aria-hidden="true">
+            <a asp-area="" asp-controller="KhoaHoc" asp-action="Details" asp-route-id="@Model.Id" class="text-decoration-none d-block" tabindex="-1" aria-hidden="true">
                 <img src="@(string.IsNullOrEmpty(Model.ThumbnailUrl) ? "/images/course-default.svg" : Model.ThumbnailUrl)"
                      onerror="this.onerror=null;this.src='/images/course-default.svg';"
                      alt="@Model.Title"
@@ -25,7 +25,7 @@
 
         <div class="card-body d-flex flex-column p-3 p-sm-4">
             <h3 class="hl-course-title mb-2">
-                <a asp-area="" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id" class="text-ink text-decoration-none stretched-link">
+                <a asp-area="" asp-controller="KhoaHoc" asp-action="Details" asp-route-id="@Model.Id" class="text-ink text-decoration-none stretched-link">
                     @Model.Title
                 </a>
             </h3>

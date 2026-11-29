@@ -1,0 +1,225 @@
+@model List<QuanLiKhoaHocTrucTuyen.Models.BaiKiemTraModel>
+@using QuanLiKhoaHocTrucTuyen.Areas.Instructor.ViewModels
+@{
+    ViewData["Title"] = "Quản lý bài kiểm tra & thi";
+    ViewData["AreaTitle"] = "Kênh Giảng viên";
+    var courseItems = ViewBag.CourseItems as List<ChonKhoaHocGiangVienItem> ?? new List<ChonKhoaHocGiangVienItem>();
+    var selectedCourse = ViewBag.SelectedCourse as ChonKhoaHocGiangVienItem;
+    var selectedCourseId = (int)(ViewBag.SelectedCourseId ?? 0);
+}
+
+<section class="hl-section pt-0">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4" data-reveal="up">
+        <div>
+            <div class="hl-eyebrow mb-2">
+                <i class="bi bi-ui-checks-grid me-1"></i> HUIT Learning · Khảo thí &amp; Chứng nhận
+            </div>
+            <h1 class="h3 fw-bold mb-1">Bài kiểm tra &amp; Bài thi cuối khóa</h1>
+            <p class="text-muted small mb-0">Chọn khóa học bên trái để thiết lập thời gian làm bài, điểm chuẩn đạt và số lần thi lại tối đa</p>
+        </div>
+        @if (selectedCourseId > 0)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-area="Instructor" asp-controller="CauHoi" asp-action="Index" asp-route-courseId="@selectedCourseId"
+                   class="btn btn-outline-huit d-inline-flex align-items-center px-3"
+                   style="min-height: 44px;">
+                    <i class="bi bi-patch-question me-2"></i> Ngân hàng câu hỏi
+                </a>
+                <a asp-action="Create" asp-route-courseId="@selectedCourseId"
+                   class="btn btn-orange d-inline-flex align-items-center px-3"
+                   style="min-height: 44px;">
+                    <i class="bi bi-plus-lg me-2"></i> Tạo bài kiểm tra
+                </a>
+            </div>
+        }
+    </div>
+
+    @if (!courseItems.Any())
+    {
+        <div class="hl-bento-card p-5 text-center" data-reveal="up">
+            <div class="stat-icon mx-auto mb-3"><i class="bi bi-ui-checks-grid"></i></div>
+            <h2 class="h5 fw-bold mb-2">Bạn chưa có khóa học nào</h2>
+            <p class="text-muted small mb-4">Hãy tạo khóa học trước để thiết lập bài kiểm tra chương và bài thi cuối khóa.</p>
+            <a asp-area="Instructor" asp-controller="KhoaHoc" asp-action="Create" class="btn btn-orange px-4" style="min-height: 44px;">
+                <i class="bi bi-plus-lg me-1"></i> Tạo khóa học mới
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="hl-master-detail">
+            <!-- Master Column: Course Rail -->
+            <aside class="hl-course-rail" aria-label="Danh sách khóa học">
+                <div class="hl-course-rail__head">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="fw-bold small text-dark">Khóa học của tôi</span>
+                        <span class="badge badge-huit">@courseItems.Count khóa</span>
+                    </div>
+                    <div class="hl-course-rail__search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" id="quizCourseRailSearch" placeholder="Tìm nhanh khóa học..." autocomplete="off" />
+                    </div>
+                </div>
+
+                <div class="hl-course-rail__list" id="quizCourseRailList">
+                    @foreach (var c in courseItems)
+                    {
+                        var isSelected = c.Id == selectedCourseId;
+                        var thumb = string.IsNullOrEmpty(c.ThumbnailUrl) ? "/images/course-default.svg" : c.ThumbnailUrl;
+                        <a asp-action="Index" asp-route-courseId="@c.Id"
+                           class="hl-course-rail-item @(isSelected ? "is-active" : "")"
+                           data-course-title="@c.Title.ToLowerInvariant()">
+                            <img src="@thumb"
+                                 onerror="this.onerror=null;this.src='/images/course-default.svg';"
+                                 alt="@c.Title"
+                                 class="hl-course-rail-item__thumb" />
+                            <div class="min-w-0 flex-grow-1">
+                                <div class="hl-course-rail-item__title hl-line-clamp-2">@c.Title</div>
+                                <div class="hl-course-rail-item__meta">
+                                    <span class="hl-rail-count @(c.ItemCount > 0 ? "hl-rail-count--has-items" : "")">
+                                        @c.ItemCount bài
+                                    </span>
+                                    @if (c.Status == TrangThaiKhoaHocEnum.Draft)
+                                    {
+                                        <span class="text-muted">· Bản nháp</span>
+                                    }
+                                    else if (c.Status == TrangThaiKhoaHocEnum.PendingReview)
+                                    {
+                                        <span class="text-warning-emphasis">· Chờ duyệt</span>
+                                    }
+                                </div>
+                            </div>
+                        </a>
+                    }
+                    <div id="quizCourseRailEmpty" class="text-center text-muted small py-4 d-none">
+                        Không tìm thấy khóa học phù hợp.
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Detail Column: Quizzes Table -->
+            <div class="hl-bento-card p-3 p-md-4 min-w-0" data-reveal="up">
+                @if (selectedCourse != null)
+                {
+                    var selectedThumb = string.IsNullOrEmpty(selectedCourse.ThumbnailUrl) ? "/images/course-default.svg" : selectedCourse.ThumbnailUrl;
+                    <div class="hl-detail-context">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            <img src="@selectedThumb"
+                                 onerror="this.onerror=null;this.src='/images/course-default.svg';"
+                                 alt="@selectedCourse.Title"
+                                 class="rounded-3 border flex-shrink-0 d-none d-sm-block"
+                                 style="width: 80px; aspect-ratio: 16 / 9; object-fit: cover;" />
+                            <div class="min-w-0">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge badge-huit">@selectedCourse.CategoryName</span>
+                                    <span class="badge badge-orange">@Model.Count bài kiểm tra</span>
+                                </div>
+                                <h2 class="h6 fw-bold mb-0 text-dark">@selectedCourse.Title</h2>
+                            </div>
+                        </div>
+                        <a asp-area="Instructor" asp-controller="CauHoi" asp-action="Index" asp-route-courseId="@selectedCourse.Id"
+                           class="btn btn-outline-huit hl-table-btn flex-shrink-0">
+                            <i class="bi bi-patch-question"></i> Ngân hàng câu hỏi
+                        </a>
+                    </div>
+                }
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-ui-checks-grid fs-1 text-orange d-block mb-2"></i>
+                        <div class="fw-semibold text-dark mb-1">Chưa có bài kiểm tra nào trong khóa học này</div>
+                        <div class="small mb-4">Hãy tạo bài kiểm tra chương hoặc bài thi cuối khóa để cấp chứng chỉ cho học viên.</div>
+                        @if (selectedCourseId > 0)
+                        {
+                            <a asp-action="Create" asp-route-courseId="@selectedCourseId" class="btn btn-orange px-3" style="min-height: 42px;">
+                                <i class="bi bi-plus-lg me-1"></i> Tạo bài kiểm tra đầu tiên
+                            </a>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tiêu đề</th>
+                                    <th>Loại</th>
+                                    <th class="text-nowrap">Thời gian</th>
+                                    <th class="text-nowrap">Điểm đạt</th>
+                                    <th class="text-nowrap">Thi lại</th>
+                                    <th class="text-nowrap">Số câu</th>
+                                    <th class="text-end text-nowrap">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var q in Model)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold text-dark" style="min-width: 200px;">@q.Title</td>
+                                        <td>
+                                            @if (q.IsFinalExam)
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle text-nowrap">Thi cuối khóa</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-orange">Chương: @(q.Chapter?.Title ?? "-")</span>
+                                            }
+                                        </td>
+                                        <td class="text-nowrap">@q.DurationMinutes phút</td>
+                                        <td class="text-nowrap fw-semibold text-huit">@q.PassingScorePercent%</td>
+                                        <td class="text-nowrap">@(q.MaxAttempts == 0 ? "Không giới hạn" : $"{q.MaxAttempts} lần")</td>
+                                        <td class="text-nowrap"><span class="badge badge-huit">@q.QuizQuestions.Count câu</span></td>
+                                        <td class="text-end text-nowrap">
+                                            <div class="hl-table-actions">
+                                                <a asp-action="Edit" asp-route-id="@q.Id"
+                                                   class="btn btn-outline-orange hl-table-btn hl-table-btn--icon"
+                                                   title="Chỉnh sửa bài kiểm tra">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form asp-action="Delete" method="post" class="d-inline m-0" onsubmit="return confirm('Xóa bài kiểm tra này?');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@q.Id" />
+                                                    <button type="submit"
+                                                            class="btn btn-outline-danger hl-table-btn hl-table-btn--icon"
+                                                            title="Xóa bài kiểm tra">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const input = document.getElementById('quizCourseRailSearch');
+            const items = Array.from(document.querySelectorAll('#quizCourseRailList .hl-course-rail-item'));
+            const emptyEl = document.getElementById('quizCourseRailEmpty');
+            if (!input || !items.length) return;
+
+            input.addEventListener('input', () => {
+                const term = input.value.trim().toLowerCase();
+                let visible = 0;
+                items.forEach(item => {
+                    const title = item.getAttribute('data-course-title') || '';
+                    const match = !term || title.includes(term);
+                    item.classList.toggle('d-none', !match);
+                    if (match) visible++;
+                });
+                if (emptyEl) emptyEl.classList.toggle('d-none', visible > 0);
+            });
+        })();
+    </script>
+}
